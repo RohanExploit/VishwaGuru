@@ -30,7 +30,7 @@
     "react-router-dom": "^7.18.2",
     "react-webcam": "^7.2.0",
     "tailwindcss": "^4.3.3",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vite-plugin-pwa": "^1.2.0"
   },
   "devDependencies": {
