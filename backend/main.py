@@ -341,6 +341,20 @@ def health():
         }
     )
 
+@app.get("/api/ai-status")
+async def ai_status(probe: bool = Query(False, description="Make one tiny real call to the AI provider")):
+    """Which AI backend is configured and, with ?probe=true, whether it actually answers."""
+    info = {"mode": API_MODE, "model": VISION_MODEL if API_MODE != "none" else None}
+    if probe and API_MODE == "gemini":
+        from backend.gemini_rest import gemini_generate, GeminiError
+        try:
+            reply = await gemini_generate("Reply with the single word: ok")
+            info.update(working=True, reply=reply[:40])
+        except GeminiError as e:
+            info.update(working=False, error=str(e), status_code=e.status_code)
+    return info
+
+
 @app.get("/api/ml-status", response_model=MLStatusResponse)
 async def ml_status():
     """
