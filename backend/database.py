@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
+from sqlalchemy.engine import URL, make_url
+from urllib.parse import parse_qsl, unquote
 from sqlalchemy.orm import sessionmaker, declarative_base
 import logging
 import os
@@ -10,13 +11,37 @@ logger = logging.getLogger(__name__)
 SQLITE_URL = "sqlite:///./data/issues.db"
 
 
-def _normalize(url: str) -> str:
-    # SQLAlchemy needs an explicit driver; hosts hand out postgres:// or postgresql://
-    if url.startswith("postgres://"):
-        return url.replace("postgres://", "postgresql+psycopg2://", 1)
-    if url.startswith("postgresql://"):
-        return url.replace("postgresql://", "postgresql+psycopg2://", 1)
-    return url
+_PG_URL = re.compile(r"postgres(?:ql)?(?:\+\w+)?://\S+")
+
+
+def _normalize(url: str):
+    """Turn whatever was pasted into DATABASE_URL into something SQLAlchemy accepts.
+
+    Hosts hand out postgres:// or postgresql:// (SQLAlchemy wants an explicit
+    driver). People also paste the address with stray text around it, or with a
+    password containing "@", ":" or "/" that was never percent-encoded. Pull the
+    address out and split it by hand so those still work.
+    """
+    match = _PG_URL.search(url)
+    if not match:
+        return url
+    rest = match.group(0).split("://", 1)[1].strip("'\"<>,;")
+    if "@" not in rest:
+        return "postgresql+psycopg2://" + rest
+    userinfo, hostpart = rest.rsplit("@", 1)
+    username, _, password = userinfo.partition(":")
+    hostport, _, tail = hostpart.partition("/")
+    database, _, query = tail.partition("?")
+    host, _, port = hostport.partition(":")
+    return URL.create(
+        "postgresql+psycopg2",
+        username=unquote(username) or None,
+        password=unquote(password) or None,
+        host=host or None,
+        port=int(port) if port.isdigit() else None,
+        database=database or None,
+        query=dict(parse_qsl(query)),
+    )
 
 
 # Why the configured database was not used; shown by /health. Never contains the URL.
