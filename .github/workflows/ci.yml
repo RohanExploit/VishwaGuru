@@ -1,0 +1,55 @@
+name: CI
+
+# Runs the same build Render runs, then boots the server and hits it,
+# so a change that cannot deploy fails here first.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build (same script as Render)
+        run: ./render-build.sh
+
+      - name: Smoke tests
+        run: |
+          pip install pytest
+          python -m pytest backend/tests/test_live_smoke.py -q
+
+      - name: Boot server and check it answers
+        env:
+          PORT: 8000
+          ENVIRONMENT: production
+        run: |
+          python start-backend.py > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            sleep 2
+            if curl -sf localhost:8000/health > health.json; then break; fi
+          done
+          cat health.json || { cat server.log; exit 1; }
+          grep -q '"database":"connected"' health.json
+          curl -sf localhost:8000/ | grep -qi '<!doctype html'
+          curl -sf localhost:8000/api/stats
+
+      - name: Server log
+        if: always()
+        run: cat server.log || true
