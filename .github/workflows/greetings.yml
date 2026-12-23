@@ -1,9 +1,12 @@
 name: Greetings
 
+# GitHub now blocks `pull_request_target` on public repositories by default
+# (every run ended in "startup failure"). `pull_request` needs no policy change;
+# its token is read-only for forks and Dependabot, so those PRs are skipped.
 on:
   issues:
     types: [opened]
-  pull_request_target:
+  pull_request:
     types: [opened]
 
 permissions:
@@ -12,6 +15,7 @@ permissions:
 
 jobs:
   greeting:
+    if: github.event_name == 'issues' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     steps:
       - name: Greet New Contributors

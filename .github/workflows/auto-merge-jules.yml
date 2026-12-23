@@ -1,7 +1,10 @@
 name: Auto-Merge Jules PRs
 
+# GitHub now blocks `pull_request_target` on public repositories by default
+# (every run ended in "startup failure"). `pull_request` needs no policy change;
+# its token is read-only for forks and Dependabot, so those PRs are skipped.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
