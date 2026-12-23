@@ -19,6 +19,8 @@ logger = logging.getLogger(__name__)
 # ── API Configuration (mirrors ai_service.py) ─────────────────────────────────
 NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+# gemini-1.5-flash was retired and every call failed; override with GEMINI_MODEL if this one is retired too.
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 
 if NVIDIA_API_KEY:
     _API_MODE = "nvidia"
@@ -29,7 +31,7 @@ elif GEMINI_API_KEY:
     _API_MODE = "gemini"
     _API_KEY = GEMINI_API_KEY
     _API_BASE = None
-    _MODEL_NAME = "gemini-1.5-flash"
+    _MODEL_NAME = GEMINI_MODEL
     try:
         import google.generativeai as genai
         import warnings
@@ -100,7 +102,7 @@ Keep it factual, helpful, and encouraging for civic engagement."""
         return await _nvidia_chat(prompt)
     elif _API_MODE == "gemini":
         import google.generativeai as genai
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        model = genai.GenerativeModel(GEMINI_MODEL)
         response = await model.generate_content_async(prompt)
         return response.text.strip()
     else:

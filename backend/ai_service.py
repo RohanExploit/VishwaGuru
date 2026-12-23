@@ -19,6 +19,8 @@ logger = logging.getLogger(__name__)
 # Priority: NVIDIA_API_KEY > GEMINI_API_KEY > fallback (no AI)
 NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+# gemini-1.5-flash was retired and every call failed; override with GEMINI_MODEL if this one is retired too.
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 
 # NVIDIA NIM model names
 NVIDIA_TEXT_MODEL = "meta/llama-3.1-70b-instruct"
@@ -38,8 +40,8 @@ elif GEMINI_API_KEY:
     API_MODE = "gemini"
     API_KEY = GEMINI_API_KEY
     API_BASE = None
-    MODEL_NAME = "gemini-1.5-flash"
-    VISION_MODEL = "gemini-1.5-flash"
+    MODEL_NAME = GEMINI_MODEL
+    VISION_MODEL = GEMINI_MODEL
     try:
         import google.generativeai as genai
         genai.configure(api_key=GEMINI_API_KEY)
@@ -49,7 +51,7 @@ elif GEMINI_API_KEY:
         logger.warning("google-generativeai not installed, falling back to no-AI mode")
         API_MODE = "none"
         API_KEY = None
-    logger.info("AI Service: Using Google Gemini API (gemini-1.5-flash)")
+    logger.info(f"AI Service: Using Google Gemini API ({GEMINI_MODEL})")
 else:
     API_MODE = "none"
     API_KEY = None
@@ -256,7 +258,7 @@ Do not use markdown code blocks. Just the raw JSON string."""
     elif API_MODE == "gemini":
         import google.generativeai as genai
 
-        model = genai.GenerativeModel("gemini-1.5-flash")
+        model = genai.GenerativeModel(GEMINI_MODEL)
         response = await model.generate_content_async(prompt)
         text_response = response.text.strip()
     else:
@@ -326,7 +328,7 @@ Keep answers concise and helpful."""
     elif API_MODE == "gemini":
         import google.generativeai as genai
 
-        model = genai.GenerativeModel("gemini-1.5-flash")
+        model = genai.GenerativeModel(GEMINI_MODEL)
         response = await model.generate_content_async(prompt)
         return response.text.strip()
     else:
@@ -427,7 +429,7 @@ async def analyze_issue_image(image_path: str) -> Dict[str, Any]:
             import google.generativeai as genai
 
             img = PIL.Image.open(image_path)
-            model = genai.GenerativeModel("gemini-1.5-flash")
+            model = genai.GenerativeModel(GEMINI_MODEL)
             response = await model.generate_content_async(
                 [_IMAGE_ANALYSIS_PROMPT, img]
             )
@@ -496,7 +498,7 @@ async def analyze_issue_with_ai(
         elif API_MODE == "gemini":
             import google.generativeai as genai
 
-            model = genai.GenerativeModel("gemini-1.5-flash")
+            model = genai.GenerativeModel(GEMINI_MODEL)
             prompt = _ISSUE_ANALYSIS_PROMPT.format(description=description)
             content = [prompt]
             if has_image:
