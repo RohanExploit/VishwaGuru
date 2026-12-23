@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime, Text, Enum, Float, ForeignKey, Index, TypeDecorator
 from sqlalchemy.orm import relationship
-from database import Base
+from backend.database import Base
 import datetime
 import enum
 import json
@@ -17,7 +17,11 @@ class JSONEncodedDict(TypeDecorator):
 
     def process_result_value(self, value, dialect):
         if value is not None:
-            value = json.loads(value)
+            try:
+                value = json.loads(value)
+            except (TypeError, ValueError):
+                # Legacy rows may hold plain text; don't let one bad row break a listing
+                value = None
         return value
 
 class JurisdictionLevel(enum.Enum):
@@ -132,7 +136,8 @@ class Issue(Base):
     latitude = Column(Float, nullable=True)
     longitude = Column(Float, nullable=True)
     location = Column(String, nullable=True)
-    action_plan = Column(Text, nullable=True)
+    # Stored as JSON text: {whatsapp, email_subject, email_body, x_post}
+    action_plan = Column(JSONEncodedDict, nullable=True)
 
 class GrievanceFollower(Base):
     """

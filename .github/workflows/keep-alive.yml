@@ -1,0 +1,26 @@
+name: Keep backend awake
+
+# Render's free tier sleeps a service after 15 minutes without traffic and the
+# next visitor then waits ~1 minute. Pinging /health keeps it warm.
+# GitHub cron is best-effort and can run late, so this is a floor, not a guarantee.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping health endpoint
+        env:
+          HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL || 'https://vishwaguru-backend.onrender.com/health' }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 --retry 2 --retry-delay 10 "$HEALTH_URL" || true)
+          echo "GET $HEALTH_URL -> $code"
+          if [ "$code" != "200" ]; then
+            echo "::warning::Backend health check returned $code"
+          fi

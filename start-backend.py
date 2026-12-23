@@ -10,6 +10,13 @@ import uvicorn
 from pathlib import Path
 from dotenv import load_dotenv
 
+# Log lines contain emoji; a non-UTF-8 console (Windows cp1252) would crash on them.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 # Load .env file from project root
 load_dotenv(Path(__file__).parent / ".env")
 
@@ -19,7 +26,8 @@ sys.path.insert(0, str(backend_path))
 
 def validate_environment():
     """Validate required environment variables"""
-    required_vars = ["TELEGRAM_BOT_TOKEN", "FRONTEND_URL"]
+    # Nothing here is fatal: the app degrades feature by feature when a key is missing.
+    required_vars = ["TELEGRAM_BOT_TOKEN"]
     missing_vars = []
 
     for var in required_vars:
