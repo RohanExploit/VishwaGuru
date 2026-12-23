@@ -11,6 +11,7 @@ import httpx
 
 from backend.retry_utils import exponential_backoff_retry
 from backend.exceptions import AIServiceException
+from backend.gemini_rest import gemini_generate, GEMINI_MODEL
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -19,8 +20,6 @@ logger = logging.getLogger(__name__)
 # Priority: NVIDIA_API_KEY > GEMINI_API_KEY > fallback (no AI)
 NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
-# gemini-1.5-flash was retired and every call failed; override with GEMINI_MODEL if this one is retired too.
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 
 # NVIDIA NIM model names
 NVIDIA_TEXT_MODEL = "meta/llama-3.1-70b-instruct"
@@ -42,15 +41,6 @@ elif GEMINI_API_KEY:
     API_BASE = None
     MODEL_NAME = GEMINI_MODEL
     VISION_MODEL = GEMINI_MODEL
-    try:
-        import google.generativeai as genai
-        genai.configure(api_key=GEMINI_API_KEY)
-        warnings.filterwarnings("ignore", category=FutureWarning, module="google.generativeai")
-        warnings.filterwarnings("ignore", category=DeprecationWarning, module="google.generativeai")
-    except ImportError:
-        logger.warning("google-generativeai not installed, falling back to no-AI mode")
-        API_MODE = "none"
-        API_KEY = None
     logger.info(f"AI Service: Using Google Gemini API ({GEMINI_MODEL})")
 else:
     API_MODE = "none"
@@ -256,11 +246,7 @@ Do not use markdown code blocks. Just the raw JSON string."""
     if API_MODE == "nvidia":
         text_response = await _nvidia_chat_completion(prompt)
     elif API_MODE == "gemini":
-        import google.generativeai as genai
-
-        model = genai.GenerativeModel(GEMINI_MODEL)
-        response = await model.generate_content_async(prompt)
-        text_response = response.text.strip()
+        text_response = await gemini_generate(prompt)
     else:
         raise AIServiceException("No AI backend configured")
 
@@ -326,11 +312,7 @@ Keep answers concise and helpful."""
     if API_MODE == "nvidia":
         return await _nvidia_chat_completion(prompt)
     elif API_MODE == "gemini":
-        import google.generativeai as genai
-
-        model = genai.GenerativeModel(GEMINI_MODEL)
-        response = await model.generate_content_async(prompt)
-        return response.text.strip()
+        return await gemini_generate(prompt)
     else:
         raise AIServiceException("No AI backend configured")
 
@@ -425,15 +407,7 @@ async def analyze_issue_image(image_path: str) -> Dict[str, Any]:
 
         elif API_MODE == "gemini":
             # ── Gemini multimodal ──────────────────────────────────────────
-            import PIL.Image
-            import google.generativeai as genai
-
-            img = PIL.Image.open(image_path)
-            model = genai.GenerativeModel(GEMINI_MODEL)
-            response = await model.generate_content_async(
-                [_IMAGE_ANALYSIS_PROMPT, img]
-            )
-            text_response = response.text.strip()
+            text_response = await gemini_generate(_IMAGE_ANALYSIS_PROMPT, image_path=image_path)
         else:
             raise AIServiceException("No AI backend configured")
 
@@ -496,18 +470,8 @@ async def analyze_issue_with_ai(
                 text_response = await _nvidia_chat_completion(prompt)
 
         elif API_MODE == "gemini":
-            import google.generativeai as genai
-
-            model = genai.GenerativeModel(GEMINI_MODEL)
             prompt = _ISSUE_ANALYSIS_PROMPT.format(description=description)
-            content = [prompt]
-            if has_image:
-                import PIL.Image
-
-                img = PIL.Image.open(image_path)
-                content.append(img)
-            response = await model.generate_content_async(content)
-            text_response = response.text.strip()
+            text_response = await gemini_generate(prompt, image_path=image_path if has_image else None)
         else:
             raise AIServiceException("No AI backend configured")
 
