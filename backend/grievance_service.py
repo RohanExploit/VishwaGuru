@@ -1,3 +1,4 @@
+import os
 """
 Grievance Service - Main Interface
 Provides the main interface for grievance management and escalation.
@@ -28,7 +29,7 @@ class GrievanceService:
     _follower_last_hash_cache = {}
     _cache_lock = threading.Lock()
 
-    def __init__(self, rules_config_path: str = "backend/grievance_rules.json"):
+    def __init__(self, rules_config_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grievance_rules.json")):
         """
         Initialize the grievance service.
 

@@ -4,7 +4,45 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+def add_missing_columns():
+    """Add any column the models define that an existing table lacks.
+
+    Deployed databases (including the SQLite file shipped in backend/data) were
+    created by older versions of the models. create_all() never alters an
+    existing table, so every query touching a newer column failed with a 500.
+    """
+    from sqlalchemy import inspect
+    from backend.database import Base
+    import backend.models  # noqa: F401  (registers the tables on Base)
+
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+        for table in Base.metadata.sorted_tables:
+            if table.name not in existing_tables:
+                continue
+            present = {col["name"] for col in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name in present:
+                    continue
+                col_type = column.type.compile(dialect=engine.dialect)
+                try:
+                    # Added as nullable with no constraints: safe on a populated table
+                    conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" {col_type}'))
+                    logger.info(f"Migrated database: added {table.name}.{column.name}")
+                except Exception as e:
+                    logger.error(f"Could not add column {table.name}.{column.name}: {e}")
+
+
 def migrate_db():
+    try:
+        add_missing_columns()
+    except Exception as e:
+        logger.error(f"Schema sync failed: {e}")
+    _legacy_migrations()
+
+
+def _legacy_migrations():
     """
     Perform database migrations.
     This is a simple MVP migration strategy.

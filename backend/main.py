@@ -1,3 +1,12 @@
+import os
+import sys
+
+# The server may be started from the repo root (uvicorn backend.main:app) or from
+# inside backend/ (uvicorn main:app). Make "backend.*" importable either way.
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Query, Request, Depends, BackgroundTasks
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
