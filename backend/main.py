@@ -276,6 +276,7 @@ for _default_origin in (
     "https://democraticgenz.me",   # custom domain GitHub Pages serves this account from
     "http://democraticgenz.me",    # until its HTTPS certificate is issued
     "https://fixmybharat.netlify.app",
+    "https://vishwaguru.onrender.com",
 ):
     if _default_origin not in allowed_origins:
         allowed_origins.append(_default_origin)
