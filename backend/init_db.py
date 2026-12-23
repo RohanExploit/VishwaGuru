@@ -10,7 +10,9 @@ def migrate_db():
     This is a simple MVP migration strategy.
     """
     try:
-        with engine.connect() as conn:
+        # AUTOCOMMIT: on Postgres one failed "already exists" statement would otherwise
+        # abort the transaction and silently skip every statement after it.
+        with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
             # Check for upvotes column and add if missing
             try:
                 # SQLite doesn't support IF NOT EXISTS in ALTER TABLE
@@ -172,7 +174,6 @@ def migrate_db():
             except Exception:
                 pass
 
-            conn.commit()
             logger.info("Database migration check completed.")
     except Exception as e:
         logger.error(f"Database migration error: {e}")

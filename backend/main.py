@@ -28,7 +28,7 @@ except Exception:  # libmagic missing on this host
     magic = None
 
 from backend.cache import recent_issues_cache
-from backend.database import engine, Base, SessionLocal, get_db
+from backend.database import engine, Base, SessionLocal, get_db, DATABASE_BACKEND
 from backend.models import Issue
 from backend.schemas import (
     IssueResponse, IssueCreateRequest, IssueCreateResponse, ChatRequest, ChatResponse,
@@ -156,8 +156,11 @@ async def validate_uploaded_file(file: UploadFile) -> None:
     """
     await run_in_threadpool(_validate_uploaded_file_sync, file)
 
-# Create tables if they don't exist
-Base.metadata.create_all(bind=engine, checkfirst=True)
+# Create tables if they don't exist. A failure here must not stop the server from booting.
+try:
+    Base.metadata.create_all(bind=engine, checkfirst=True)
+except Exception as e:
+    logger.error(f"Could not create database tables at startup: {e}")
 
 async def process_action_plan_background(issue_id: int, description: str, category: str, image_path: str):
     db = SessionLocal()
@@ -181,7 +184,10 @@ async def process_action_plan_background(issue_id: int, description: str, catego
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup: Migrate DB
-    migrate_db()
+    try:
+        migrate_db()
+    except Exception as e:
+        logger.error(f"Database migration failed: {e}")
 
     # Startup: Initialize Shared HTTP Client for external APIs (Connection Pooling)
     app.state.http_client = httpx.AsyncClient()
@@ -198,8 +204,8 @@ async def lifespan(app: FastAPI):
         )
         logger.info("AI services initialized successfully.")
     except Exception as e:
+        # Keep serving: reports, maps and lookups work without AI
         logger.error(f"Error initializing AI services: {e}", exc_info=True)
-        raise
 
     # Startup: Load static data to avoid first-request latency
     try:
@@ -296,6 +302,8 @@ def root():
 
 @app.get("/health", response_model=HealthResponse)
 def health():
+    # "sqlite-fallback" means DATABASE_URL is set but that database was unreachable at startup
+    db_backend = DATABASE_BACKEND
     db_state = "connected"
     try:
         with engine.connect() as conn:
@@ -309,6 +317,7 @@ def health():
         version="1.0.0",
         services={
             "database": db_state,
+            "database_backend": db_backend,
             "ai_services": "initialized"
         }
     )
