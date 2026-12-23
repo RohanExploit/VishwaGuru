@@ -11,7 +11,7 @@ import base64
 from typing import Union, List, Dict, Any
 from PIL import Image
 import asyncio
-from retry_utils import exponential_backoff_retry
+from backend.retry_utils import exponential_backoff_retry
 import logging
 import base64
 

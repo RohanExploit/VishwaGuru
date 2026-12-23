@@ -1,65 +1,37 @@
-services:
-  # VishwaGuru Frontend Static Site
-  - type: web
-    name: vishwaguru-frontend
-    runtime: static
-    buildCommand: "cd frontend && npm install && npm run build"
-    staticPublishPath: frontend/dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
+# One free web service serves both the API and the built React app.
+# Preview environments are off: every PR used to spin up its own backend.
+previews:
+  generation: off
 
-  # VishwaGuru Backend Service
+services:
   - type: web
     name: vishwaguru-backend
     runtime: python
-    buildCommand: "pip install -r backend/requirements.txt"
-    startCommand: "pip install uvicorn && python start-backend.py"
+    plan: free
+    buildCommand: "./render-build.sh"
+    startCommand: "python start-backend.py"
+    healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.0
-      - key: PORT
-        fromService:
-          type: web
-          name: vishwaguru-backend
-          property: port
-      - key: PYTHONPATH
-        value: backend
-      # Required API Keys (must be set in Render dashboard)
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: false
+      # Secrets: set these in the Render dashboard
       - key: GEMINI_API_KEY
         sync: false
       - key: HF_TOKEN
         sync: false
       - key: TELEGRAM_BOT_TOKEN
         sync: false
-      # Frontend URL (must be set to your Netlify deployment URL)
-      - key: FRONTEND_URL
-        sync: false
-      # Database URL (use Neon, Supabase, or similar)
+      # Postgres connection string (Neon/Supabase free tier). Without it the
+      # app falls back to SQLite on Render's ephemeral disk and loses data
+      # on every restart.
       - key: DATABASE_URL
         sync: false
-      # Application settings
-      - key: ENVIRONMENT
-        value: production
-      - key: DEBUG
-        value: false
-      # CORS settings
+      # Optional: extra allowed browser origins, comma separated
       - key: CORS_ORIGINS
-        sync: false  # Set to your frontend URL
-      # File upload settings
-      - key: MAX_UPLOAD_SIZE_MB
-        value: 10
-      - key: ALLOWED_FILE_TYPES
-        value: image/jpeg,image/png,image/jpg,video/mp4
-      # Rate limiting
-      - key: RATE_LIMIT_ENABLED
-        value: true
-      - key: MAX_REQUESTS_PER_MINUTE
-        value: 60
-    healthCheckPath: /health
-    # Add disk for SQLite database (if using SQLite)
-    disk:
-      name: vishwaguru-data
-      mountPath: /opt/render/project/src/data
-      sizeGB: 1
+        sync: false

@@ -122,7 +122,8 @@ class VisionAnalysisResponse(BaseModel):
 
 class UrgencyAnalysisRequest(BaseModel):
     description: str = Field(..., min_length=10, max_length=1000, description="Issue description")
-    category: IssueCategory = Field(..., description="Issue category")
+    # The web form calls this while the user is still typing, before a category is chosen
+    category: Optional[str] = Field(None, max_length=50, description="Issue category")
 
 class UrgencyAnalysisResponse(BaseModel):
     urgency_level: str = Field(..., pattern="^(low|medium|high|critical)$", description="Urgency level")
