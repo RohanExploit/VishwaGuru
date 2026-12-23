@@ -41,6 +41,16 @@
         "currency": "USD",
         "frequency": "yearly",
         "channels": ["primary-bank"]
+      },
+      {
+        "guid": "foss-united-2027",
+        "status": "active",
+        "name": "FOSS United project grant: one-year milestones",
+        "description": "One-year grant for VishwaGuru. The project is early: under 50 real users so far. Milestones: Q1 - security fixes, clear open pull requests, tests and a first proper release. Q2 - open data of verified department contacts for Maharashtra. Q3 - better Marathi and Hindi in the web app and Telegram bot. Q4 - pilots with real citizens in Satara and Bangalore. The money is for hosting, AI costs and maintainer time.",
+        "amount": 100000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": ["primary-bank"]
       }
     ]
   }
