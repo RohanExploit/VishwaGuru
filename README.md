@@ -19,6 +19,14 @@
 
 ---
 
+## Try it
+
+**Live app: https://vishwaguru.onrender.com**
+
+It runs on free hosting, so the first request after a quiet spell can take up to a minute while the server wakes up. API health: https://vishwaguru-backend.onrender.com/health
+
+---
+
 ## What is VishwaGuru?
 
 VishwaGuru is an open-source platform that makes civic action effortless for Indian citizens. You describe a local issue — a broken road, a water problem, a safety concern — and the AI generates a ready-to-send WhatsApp message, a formal email, and a full action plan targeting the right official.
