@@ -45,6 +45,20 @@ def _candidate_urls(configured: str):
     yield "postgres", pooled
 
 
+def _describe_failure(url, error: Exception) -> str:
+    """One log line saying where we tried to connect and why it failed, without the password."""
+    try:
+        parsed = make_url(url)
+        where = f"host={parsed.host} port={parsed.port} user={parsed.username} db={parsed.database}"
+        password = parsed.password or ""
+    except Exception:
+        where, password = "host=<unparseable DATABASE_URL>", ""
+    reason = " ".join(str(getattr(error, "orig", error)).split())[:300]
+    if password:
+        reason = reason.replace(str(password), "***")
+    return f"Database unreachable: {where} error={type(error).__name__}: {reason}"
+
+
 def _sqlite_engine():
     os.makedirs("data", exist_ok=True)
     return create_engine(SQLITE_URL, connect_args={"check_same_thread": False})
@@ -77,8 +91,11 @@ def _build_engine():
             return candidate, label
         except Exception as e:
             last_error = e
-            # Never log the URL itself: it contains the password
-            logger.error("Database candidate '%s' is unreachable (%s).", label, type(e).__name__)
+            # Never log the URL itself: it contains the password.
+            # print() as well: this runs at import time, before logging is configured.
+            message = _describe_failure(url, e)
+            logger.error(message)
+            print(message, flush=True)
 
     global DATABASE_FALLBACK_REASON
     DATABASE_FALLBACK_REASON = type(last_error).__name__ if last_error else "unknown"
