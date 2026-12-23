@@ -38,6 +38,7 @@ except Exception:  # libmagic missing on this host
 
 from backend.cache import recent_issues_cache
 from backend.database import engine, Base, SessionLocal, get_db, DATABASE_BACKEND
+from backend import database as database_module
 from backend.models import Issue
 from backend.schemas import (
     IssueResponse, IssueCreateRequest, IssueCreateResponse, ChatRequest, ChatResponse,
@@ -331,15 +332,19 @@ def health():
     except Exception as e:
         logger.error(f"Health check: database unreachable: {e}")
         db_state = "unreachable"
+    services = {
+        "database": db_state,
+        "database_backend": db_backend,
+        "ai_services": "initialized",
+    }
+    if database_module.DATABASE_FALLBACK_REASON:
+        # Error class only (e.g. OperationalError); never the URL or password
+        services["database_fallback_reason"] = database_module.DATABASE_FALLBACK_REASON
     return HealthResponse(
         status="healthy" if db_state == "connected" else "degraded",
         timestamp=datetime.now(timezone.utc),
         version="1.0.0",
-        services={
-            "database": db_state,
-            "database_backend": db_backend,
-            "ai_services": "initialized"
-        }
+        services=services,
     )
 
 @app.get("/api/ai-status")

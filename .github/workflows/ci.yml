@@ -33,7 +33,7 @@ jobs:
       - name: Smoke tests
         run: |
           pip install pytest
-          python -m pytest backend/tests/test_live_smoke.py backend/tests/test_retry_utils.py -q
+          python -m pytest backend/tests/test_live_smoke.py backend/tests/test_retry_utils.py backend/tests/test_database_candidates.py -q
 
       - name: Boot server and check it answers
         env:
