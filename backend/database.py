@@ -1,7 +1,9 @@
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker, declarative_base
 import logging
 import os
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +17,32 @@ def _normalize(url: str) -> str:
     if url.startswith("postgresql://"):
         return url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
+
+
+# Why the configured database was not used; shown by /health. Never contains the URL.
+DATABASE_FALLBACK_REASON = None
+
+_SUPABASE_DIRECT_HOST = re.compile(r"^db\.([a-z0-9]+)\.supabase\.co$")
+
+
+def _candidate_urls(configured: str):
+    """Yield (label, url) pairs to try in order.
+
+    A Supabase direct host (db.<ref>.supabase.co) resolves to IPv6 only, and
+    hosts such as Render's free tier have no IPv6 route. Supabase's session
+    pooler speaks IPv4 with the same password, so try it second.
+    """
+    yield "postgres", _normalize(configured)
+    try:
+        url = make_url(_normalize(configured))
+    except Exception:
+        return
+    match = _SUPABASE_DIRECT_HOST.match(url.host or "")
+    if not match:
+        return
+    pooler_host = os.environ.get("SUPABASE_POOLER_HOST", "aws-1-ap-south-1.pooler.supabase.com")
+    pooled = url.set(host=pooler_host, port=5432, username=f"{url.username or 'postgres'}.{match.group(1)}")
+    yield "postgres", pooled
 
 
 def _sqlite_engine():
@@ -35,24 +63,30 @@ def _build_engine():
             return create_engine(configured, connect_args={"check_same_thread": False}), "sqlite"
         return _sqlite_engine(), "sqlite"
 
-    try:
-        candidate = create_engine(
-            _normalize(configured),
-            pool_pre_ping=True,
-            pool_recycle=300,
-            connect_args={"connect_timeout": 10},
-        )
-        with candidate.connect() as conn:
-            conn.execute(text("SELECT 1"))
-        return candidate, "postgres"
-    except Exception as e:
-        # Never log the URL itself: it contains the password
-        logger.error(
-            "DATABASE_URL is set but the database is unreachable (%s). "
-            "Falling back to local SQLite; data will not survive a restart.",
-            type(e).__name__,
-        )
-        return _sqlite_engine(), "sqlite-fallback"
+    last_error = None
+    for label, url in _candidate_urls(configured):
+        try:
+            candidate = create_engine(
+                url,
+                pool_pre_ping=True,
+                pool_recycle=300,
+                connect_args={"connect_timeout": 10},
+            )
+            with candidate.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            return candidate, label
+        except Exception as e:
+            last_error = e
+            # Never log the URL itself: it contains the password
+            logger.error("Database candidate '%s' is unreachable (%s).", label, type(e).__name__)
+
+    global DATABASE_FALLBACK_REASON
+    DATABASE_FALLBACK_REASON = type(last_error).__name__ if last_error else "unknown"
+    logger.error(
+        "DATABASE_URL is set but the database is unreachable. "
+        "Falling back to local SQLite; data will not survive a restart."
+    )
+    return _sqlite_engine(), "sqlite-fallback"
 
 
 engine, DATABASE_BACKEND = _build_engine()
