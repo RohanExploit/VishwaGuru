@@ -1,7 +1,10 @@
 name: PR and Issue Bot
 
+# GitHub now blocks `pull_request_target` on public repositories by default
+# (every run ended in "startup failure"). `pull_request` needs no policy change;
+# its token is read-only for forks and Dependabot, so those PRs are skipped.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
   issues:
     types: [opened, labeled]
@@ -12,7 +15,7 @@ permissions:
 
 jobs:
   pr-labeler:
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Label PR based on size
@@ -35,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Comment on new PR
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -116,7 +119,7 @@ jobs:
             });
 
   quality-reminder:
-    if: github.event_name == 'pull_request_target' && github.event.action == 'synchronize'
+    if: github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Remind about code quality on updates

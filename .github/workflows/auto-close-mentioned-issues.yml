@@ -1,24 +1,36 @@
 name: Auto-close issues mentioned in merged PR
 
+# GitHub now blocks `pull_request_target` on public repositories by default
+# (every run ended in "startup failure"). A merge is a push to main, so run on
+# that and look up the pull request the commit came from.
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
 
 permissions:
+  contents: read
   issues: write
   pull-requests: read
 
 jobs:
   auto-close-issues:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.merged == true
 
     steps:
       - name: Auto-close referenced issues
         uses: actions/github-script@v7
         with:
           script: |
-            const pr = context.payload.pull_request;
+            const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: context.sha,
+            });
+            const pr = prs.find(p => p.merged_at);
+            if (!pr) {
+              console.log("No merged pull request for this commit.");
+              return;
+            }
 
             // Combine PR title and body
             const text = `${pr.title}\n${pr.body || ""}`;

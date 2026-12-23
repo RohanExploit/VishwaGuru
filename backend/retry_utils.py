@@ -14,6 +14,15 @@ logger = logging.getLogger(__name__)
 
 T = TypeVar('T')
 
+# Retrying cannot fix these: a bad request, a bad key, a missing model, or an
+# exhausted quota. Failing at once lets the caller fall back without the user
+# waiting through every backoff delay.
+_NO_RETRY_STATUS = {400, 401, 403, 404, 429}
+
+
+def _should_give_up(error: Exception) -> bool:
+    return getattr(error, "status_code", None) in _NO_RETRY_STATUS
+
 
 def exponential_backoff_retry(
     max_retries: int = 3,
@@ -62,9 +71,9 @@ def exponential_backoff_retry(
                     last_exception = e
                     
                     # If this was the last attempt, don't retry
-                    if attempt == max_retries:
+                    if attempt == max_retries or _should_give_up(e):
                         logger.error(
-                            f"{func.__name__} failed after {max_retries + 1} attempts. "
+                            f"{func.__name__} failed after {attempt + 1} attempts. "
                             f"Last error: {str(e)}"
                         )
                         raise
@@ -128,9 +137,9 @@ def sync_exponential_backoff_retry(
                     last_exception = e
                     
                     # If this was the last attempt, don't retry
-                    if attempt == max_retries:
+                    if attempt == max_retries or _should_give_up(e):
                         logger.error(
-                            f"{func.__name__} failed after {max_retries + 1} attempts. "
+                            f"{func.__name__} failed after {attempt + 1} attempts. "
                             f"Last error: {str(e)}"
                         )
                         raise
