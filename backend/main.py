@@ -270,6 +270,11 @@ if frontend_url and not frontend_url.startswith(("http://", "https://")):
 # Build allowed origins list
 allowed_origins = [frontend_url] if frontend_url else []
 
+# The public web app is hosted on GitHub Pages and Netlify; both call this API cross-origin.
+for _default_origin in ("https://rohanexploit.github.io", "https://fixmybharat.netlify.app"):
+    if _default_origin not in allowed_origins:
+        allowed_origins.append(_default_origin)
+
 # Allow localhost origins for development
 if os.environ.get("ENVIRONMENT", "").lower() != "production":
     # Add common development origins
