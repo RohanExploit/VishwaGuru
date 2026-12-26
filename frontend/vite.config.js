@@ -13,6 +13,10 @@ export default defineConfig({
       srcDir: 'public',
       filename: 'sw.js',
       registerType: 'autoUpdate',
+      injectManifest: {
+        // The civic desk is its own page. Precaching it would add 2 MB to every first visit.
+        globIgnores: ['**/node_modules/**/*', 'agents/**/*']
+      },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
         runtimeCaching: [

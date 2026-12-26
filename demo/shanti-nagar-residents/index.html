@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shanti Nagar Residents (demo)</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="notices.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <p class="banner"><strong>Demo site.</strong> Shanti Nagar is invented, and so are its notices. This page shows how another site can ask VishwaGuru's agents for help.</p>
+  <main>
+    <h1>Shanti Nagar Residents</h1>
+    <section aria-labelledby="notices-title">
+      <h2 id="notices-title">Notice board</h2>
+      <ul id="notices"></ul>
+      <p>To report a problem yourself, use the <a id="vishwaguru-link" href="http://127.0.0.1:8080/agents/index.html">VishwaGuru civic help desk</a>.</p>
+    </section>
+    <section id="assistant" aria-labelledby="assistant-title">
+      <h2 id="assistant-title">Ask about a notice</h2>
+      <p>I can read the notice board, and with your OK I ask VishwaGuru's agents which office is responsible.</p>
+      <p class="note">Your messages go to the AI provider you choose in the settings below, with your own key. Before anything goes to VishwaGuru, a card shows what will be asked.</p>
+      <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load. The notice board still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

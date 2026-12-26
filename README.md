@@ -55,10 +55,29 @@ Citizen describes issue  →  VishwaGuru AI (Gemini)  →  Action plan + draft m
 | Feature | Description |
 |---------|-------------|
 | 🤖 **AI Action Plans** | Gemini-powered drafts: WhatsApp messages, formal emails, step-by-step action guides |
+| 🧭 **Civic help desk** | Five AI agents and a plain form that find the office, write the complaint and plan the follow-up, in English, Hindi and Marathi |
 | 📱 **Multi-Platform** | Report via modern React web app or Telegram bot — no learning curve |
 | 🏛 **India-Centric** | Built around Indian governance structure, representatives, and languages |
 | ⚡ **Production-Ready** | SQLite for local dev, PostgreSQL for production; Firebase/Netlify/Render deploy |
 | 🔒 **Open Source** | AGPL-3.0 — free, transparent, and community-driven |
+
+---
+
+## Agents in your browser
+
+The civic help desk (`/agents/index.html`) runs five AI agents in the visitor's own browser: a front desk, a place finder, an office finder, a letter writer and a follow-up planner. They answer from VishwaGuru's own rules and show which rule they used. They can't send anything: the citizen edits the letter and sends it.
+
+The form on the same page uses the same rules with no AI and no key. Other websites' agents can ask three of the look-ups after their visitor agrees, and [`demo/shanti-nagar-residents`](./demo/shanti-nagar-residents) is an invented site that does so.
+
+How it works, how to build it and what has not been tested yet: [`docs/CIVIC_DESK.md`](./docs/CIVIC_DESK.md).
+
+---
+
+## Where the project stands
+
+- The home page shows real counts from the database. If the server can't be reached, the activity feed shows sample reports and labels them "Sample data".
+- Office rules cover eight kinds of problem. Pincode and MLA data are small samples for Maharashtra.
+- There are no email addresses or named officers for the offices, and no link to any government complaint system.
 
 ---
 

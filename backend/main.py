@@ -1165,13 +1165,24 @@ if os.path.isdir(FRONTEND_DIST):
     if os.path.isdir(os.path.join(FRONTEND_DIST, "assets")):
         app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIST, "assets")), name="assets")
 
+    # Other agent sites read these from their own origin. They are public and hold no user data.
+    _public_agent_files = {
+        "agents/agent-manifest.json",
+        "agents/vishwaguru_civic_desk.network.json",
+        "agents/links.json",
+        "agents/agent-mcp.json",
+        "agents/.well-known/nsdeploy.json",
+        "agents/.well-known/nsdeploy-agent.json",
+    }
+
     @app.get("/{full_path:path}", include_in_schema=False)
     def serve_frontend(full_path: str):
         if full_path == "api" or full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not found")
         candidate = os.path.realpath(os.path.join(_dist_root, full_path))
         if full_path and candidate.startswith(_dist_root + os.sep) and os.path.isfile(candidate):
-            return FileResponse(candidate)
+            headers = {"Access-Control-Allow-Origin": "*"} if full_path in _public_agent_files else None
+            return FileResponse(candidate, headers=headers)
         # Client-side routes fall back to the app shell; never cache it
         return FileResponse(os.path.join(_dist_root, "index.html"), headers={"Cache-Control": "no-cache"})
 else:
