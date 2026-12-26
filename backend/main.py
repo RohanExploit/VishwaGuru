@@ -1066,7 +1066,7 @@ async def get_maharashtra_rep_contacts(pincode: str = Query(..., min_length=6, m
         "grievance_links": {
             "central_cpgrams": "https://pgportal.gov.in/",
             "maharashtra_portal": "https://aaplesarkar.mahaonline.gov.in/en",
-            "note": "This is an MVP; data may not be fully accurate."
+            "note": "MLA names are from the November 2024 election. A pincode can cover more than one constituency, so check yours."
         }
     }
     
