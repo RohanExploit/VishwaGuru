@@ -1,0 +1,42 @@
+// Starts the demo site's assistant. The notice board works without it.
+// Adapted from the agentify-website template in cognizant-ai-labs/agentic-web (Apache-2.0).
+const status = document.querySelector('#assistant-status');
+
+/** Name the consent card and move focus to its title, so a stray Enter allows nothing. */
+function focusConsentCard() {
+  const card = [...document.querySelectorAll('#ns-msgs .ns-consent')].at(-1);
+  const title = card?.querySelector('.ns-consent-title');
+  if (!title) return;
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-label', title.textContent);
+  title.tabIndex = -1;
+  title.focus();
+}
+
+async function start() {
+  const base = new URL('./', import.meta.url).href;
+  try {
+    const { boot } = await import('./runtime/index.js');
+    const { engine } = await boot('#agent-app', {
+      originUrl: base,
+      sandboxWorkerUrl: new URL('runtime/sandbox-worker.js', base).href,
+    });
+    const askVisitor = engine.onConsent;
+    engine.onConsent = async (info) => {
+      const answer = askVisitor(info);
+      focusConsentCard();
+      const decision = await answer;
+      if (document.activeElement === document.body) document.querySelector('#ns-input')?.focus();
+      return decision;
+    };
+    const ready = engine.mockLLM || engine.publisherFundedLLM || (engine.byokKey && engine.byokKey !== 'demo');
+    status.textContent = ready
+      ? 'The assistant is connected.'
+      : 'The assistant needs your AI provider key. Add it in the AI model settings below.';
+  } catch (error) {
+    status.textContent = 'The assistant could not load. The notice board still works.';
+    console.error('The assistant did not start', error);
+  }
+}
+
+await start();

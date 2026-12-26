@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "shanti_nagar_residents"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

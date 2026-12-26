@@ -35,7 +35,7 @@ def test_maharashtra_endpoint():
         print(f"   Party: {data['mla'].get('party')}")
         assert data['pincode'] == '411001'
         assert data['district'] == 'Pune'
-        assert data['mla']['name'] == 'Ravindra Dhangekar'
+        assert data['mla']['name'] == 'Hemant Rasane'
     else:
         print(f"   ✗ Failed: {response.json()}")
         return False

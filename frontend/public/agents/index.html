@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Civic help desk | VishwaGuru</title>
+  <meta name="description" content="Find the right office for a local problem in Maharashtra, write the complaint, and know when to follow up.">
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="desk.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a href="../" data-text="back">Back to VishwaGuru</a>
+    <label><span data-text="language">Language</span>
+      <select id="language">
+        <option value="en" lang="en">English</option>
+        <option value="hi" lang="hi">हिंदी</option>
+        <option value="mr" lang="mr">मराठी</option>
+      </select>
+    </label>
+  </header>
+
+  <main>
+    <h1 data-text="title">Civic help desk</h1>
+    <p class="lead" data-text="intro">Find the right office for a local problem, write the complaint, and know when to follow up.</p>
+    <p id="urgent" class="urgent" role="alert" data-text="urgent" hidden>If anyone is in danger now, call 112 first.</p>
+
+    <div class="columns">
+      <section aria-labelledby="form-title">
+        <h2 id="form-title" data-text="formTitle">Do it yourself</h2>
+        <p data-text="formIntro">No sign-in and no AI. This form uses the same rules as the assistant.</p>
+        <form id="desk-form">
+          <label><span data-text="issue">What is the problem?</span><select id="issue" required></select></label>
+          <label><span data-text="place">Where exactly?</span><input id="place" required maxlength="100" autocomplete="off"></label>
+          <label><span data-text="pincode">Pincode (optional)</span><input id="pincode" inputmode="numeric" maxlength="7" autocomplete="postal-code"></label>
+          <label><span data-text="problem">What is happening?</span><textarea id="problem" required maxlength="500" rows="3"></textarea></label>
+          <label><span data-text="severity">How serious is it?</span>
+            <select id="severity">
+              <option value="low" data-text="low">Low</option>
+              <option value="medium" data-text="medium" selected>Medium</option>
+              <option value="high" data-text="high">High</option>
+              <option value="critical" data-text="critical">Critical</option>
+            </select>
+          </label>
+          <label><span data-text="reportedOn">Date of the complaint</span><input id="reportedOn" type="date" required></label>
+          <p id="form-error" class="error" role="alert"></p>
+          <button type="submit" data-text="submit">Find the office and write the letter</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="letter-title">
+        <div id="answer" hidden>
+          <h2 id="answer-title" tabindex="-1" data-text="answerTitle">What our rules say</h2>
+          <dl id="answer-list"></dl>
+          <p class="note" data-text="target">This date is VishwaGuru's own target, not a legal deadline.</p>
+        </div>
+        <h2 id="letter-title" data-text="letterTitle">Your letter</h2>
+        <p id="no-letter" data-text="noLetter">No letter yet. Use the form, or ask the assistant.</p>
+        <div id="letter" hidden>
+          <p data-text="letterIntro">Read it and change anything you like. Nothing is sent until you press send in your own app.</p>
+          <p><strong><span data-text="office">Office</span>:</strong> <span id="letter-office"></span></p>
+          <p class="note" data-text="noContact">We have no email address or named officer for this office, so you choose who gets the letter.</p>
+          <label><span data-text="whatsapp">WhatsApp message</span><textarea id="whatsapp" rows="6"></textarea></label>
+          <button type="button" id="open-whatsapp" data-text="openWhatsapp">Open in WhatsApp</button>
+          <label><span data-text="emailSubject">Email subject</span><input id="emailSubject"></label>
+          <label><span data-text="emailBody">Email</span><textarea id="emailBody" rows="12"></textarea></label>
+          <button type="button" id="open-email" data-text="openEmail">Open in email</button>
+          <button type="button" id="clear-letter" class="plain" data-text="clear">Clear the letter</button>
+        </div>
+      </section>
+    </div>
+
+    <section id="assistant" aria-labelledby="assistant-title">
+      <h2 id="assistant-title" data-text="assistantTitle">Ask the assistant</h2>
+      <p data-text="assistantIntro">Five AI agents work together here.</p>
+      <p class="note" data-text="consent">Your messages go to the AI provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load. The form above still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <p class="note" data-text="sources">The office rules and pincode ranges come from the VishwaGuru project. They cover parts of Maharashtra and may be incomplete, so check before you rely on them.</p>
+  </main>
+</body>
+</html>

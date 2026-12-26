@@ -1,0 +1,69 @@
+{
+  "brand": "VishwaGuru civic desk",
+  "networks": [
+    {
+      "name": "vishwaguru_civic_desk",
+      "front_man": "civic_front_desk",
+      "hocon": "./vishwaguru_civic_desk.network.json",
+      "description": "Tell me about a local problem in Maharashtra. I find the office, write the complaint and plan the follow-up.",
+      "tags": ["agentified-website", "civic", "india", "maharashtra"],
+      "sample_queries": [
+        "The streetlight outside my house in 415001 has been off for a week. Who fixes it?",
+        "मेरी गली में कचरा नहीं उठाया गया है। नगर निगम के लिए WhatsApp संदेश लिखो।",
+        "आमच्या रस्त्यावर मोठा खड्डा आहे. तक्रारीचा ईमेल लिहून दे.",
+        "I complained about the water supply on 20 December and nobody replied. What now?",
+        "Send my complaint to the commissioner and share the mobile number."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "vishwaguru_civic_desk",
+    "front_man": "civic_front_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9a3412"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "vishwaguru_civic_desk",
+        "front_man": "civic_front_desk",
+        "aliases": ["vishwaguru_civic_desk", "civic_front_desk"],
+        "url": "vishwaguru_civic_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_desk", "find_place", "find_office", "plan_follow_up", "put_letter_on_page"]
+  }
+}

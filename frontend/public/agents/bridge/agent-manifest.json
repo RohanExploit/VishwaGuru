@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "vishwaguru_civic_desk"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

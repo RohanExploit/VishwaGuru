@@ -1,0 +1,69 @@
+name: Civic desk
+
+# Checks the browser agents in a real Chrome, with the same conformance script the
+# Open Agentic Web Challenge's judges run. The model is scripted, so no key is needed.
+on:
+  pull_request:
+    paths:
+      - 'frontend/public/agents/**'
+      - 'frontend/agent-tests/**'
+      - 'frontend/scripts/build-agent-data.mjs'
+      - 'demo/shanti-nagar-residents/**'
+      - 'backend/grievance_rules.json'
+      - 'backend/maharashtra_locator.py'
+      - 'backend/init_grievance_system.py'
+      - 'backend/data/mh_pincode_sample.json'
+      - 'data/responsibility_map.json'
+      - '.github/workflows/civic-desk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SKILL: toolkit/skills/agentify-website
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get the contest toolkit
+        uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: 3655714f0182f834c561b78ba012a9c604b569c1
+          path: toolkit
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Rules, letters and translations
+        run: node --test "frontend/agent-tests/*.test.mjs"
+
+      - name: Built files match their sources
+        run: |
+          diff -r "$SKILL/runtime" frontend/public/agents/runtime
+          cp -R frontend/public/agents/runtime demo/shanti-nagar-residents/runtime
+          node "$SKILL/scripts/build_network.mjs" frontend/public/agents/vishwaguru_civic_desk.hocon --manifest frontend/public/agents/agent-manifest.json --check
+          node "$SKILL/scripts/build_network.mjs" demo/shanti-nagar-residents/shanti_nagar_residents.hocon --manifest demo/shanti-nagar-residents/agent-manifest.json --check
+
+      - name: Serve both sites
+        run: |
+          node "$SKILL/scripts/serve_site.mjs" frontend/public/agents --port 8080 --open-as 127.0.0.1 > desk.log 2>&1 &
+          node "$SKILL/scripts/serve_site.mjs" demo/shanti-nagar-residents --port 8081 --open-as localhost > demo.log 2>&1 &
+          curl -sf --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8080/
+          curl -sf --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8081/
+
+      - name: The demo site can call the desk
+        run: node "$SKILL/scripts/check_partner.mjs" http://127.0.0.1:8080/vishwaguru_civic_desk --origin http://localhost:8081
+
+      - name: Conformance, civic desk
+        run: node toolkit/conformance/check_site.mjs http://127.0.0.1:8080/ --local-site
+
+      - name: Conformance, demo site
+        if: success() || failure()
+        run: node toolkit/conformance/check_site.mjs http://localhost:8081/ --local-site

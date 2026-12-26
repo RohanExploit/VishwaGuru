@@ -15,7 +15,9 @@ DISTRICT_RANGES = [
     (400001, 400104, "Mumbai City"),
     (411001, 411062, "Pune"),
     (440001, 441204, "Nagpur"),
-    (400601, 421605, "Thane"),
+    (400601, 400710, "Thane"),
+    (401101, 401206, "Thane"),
+    (421001, 421605, "Thane"),
     (422001, 422403, "Nashik"),
     (431001, 431210, "Aurangabad"),
     (413001, 413409, "Solapur"),
@@ -100,24 +102,6 @@ def get_district_by_pincode_range(pincode: int) -> Optional[str]:
     return None
 
 
-@lru_cache(maxsize=1)
-def _load_maharashtra_pincode_map() -> Dict[str, Dict[str, Any]]:
-    """
-    Load and cache Maharashtra pincode to constituency mapping as a dict for O(1) lookup.
-    """
-    pincode_data = load_maharashtra_pincode_data()
-    return {entry["pincode"]: entry for entry in pincode_data if "pincode" in entry}
-
-
-@lru_cache(maxsize=1)
-def _load_maharashtra_mla_map() -> Dict[str, Dict[str, Any]]:
-    """
-    Load and cache Maharashtra MLA information as a dict for O(1) lookup.
-    """
-    mla_data = load_maharashtra_mla_data()
-    return {entry["assembly_constituency"]: entry for entry in mla_data if "assembly_constituency" in entry}
-
-
 def find_constituency_by_pincode(pincode: str) -> Optional[Dict[str, Any]]:
     """
     Find constituency information by pincode.
@@ -131,9 +115,7 @@ def find_constituency_by_pincode(pincode: str) -> Optional[Dict[str, Any]]:
     if not pincode or len(pincode) != 6 or not pincode.isdigit():
         return None
     
-    # Use O(1) map lookup instead of O(n) list iteration
-    pincode_map = _load_maharashtra_pincode_map()
-    entry = pincode_map.get(pincode)
+    entry = load_maharashtra_pincode_data().get(pincode)
     
     if entry:
         return {
@@ -158,9 +140,7 @@ def find_mla_by_constituency(constituency_name: str) -> Optional[Dict[str, Any]]
     if not constituency_name:
         return None
     
-    # Use O(1) map lookup instead of O(n) list iteration
-    mla_map = _load_maharashtra_mla_map()
-    entry = mla_map.get(constituency_name)
+    entry = load_maharashtra_mla_data().get(constituency_name)
     
     if entry:
         return {

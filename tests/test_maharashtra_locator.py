@@ -70,9 +70,9 @@ class TestMaharashtraLocator:
         """Test finding MLA with valid constituency"""
         result = find_mla_by_constituency("Kasba Peth")
         assert result is not None
-        # Validating with real data (Ravindra Dhangekar is the current MLA based on 2024 Assembly Election results)
-        assert result["mla_name"] == "Ravindra Dhangekar"
-        assert "Indian National Congress" in result["party"]
+        # Validating with real data (Hemant Rasane won Kasba Peth in the November 2024 election)
+        assert result["mla_name"] == "Hemant Rasane"
+        assert "Bharatiya Janata Party" in result["party"]
         assert "phone" in result
         assert "email" in result
     
@@ -102,7 +102,7 @@ class TestMaharashtraLocator:
         
         mla = find_mla_by_constituency(constituency["assembly_constituency"])
         assert mla is not None
-        assert mla["mla_name"] == "Ravindra Dhangekar"
+        assert mla["mla_name"] == "Hemant Rasane"
         
         # Test Mumbai pincode
         constituency = find_constituency_by_pincode("400001")
