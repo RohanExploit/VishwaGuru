@@ -23,7 +23,24 @@
 
 **Live app: https://vishwaguru.onrender.com**
 
+**Civic help desk: https://vishwaguru.onrender.com/agents/index.html**
+
 It runs on free hosting, so the first request after a quiet spell can take up to a minute while the server wakes up. API health: https://vishwaguru-backend.onrender.com/health
+
+---
+
+## What's new (December 2026)
+
+- **[Civic help desk](https://vishwaguru.onrender.com/agents/index.html):** five AI agents that run in your browser, and a plain form that needs no AI. They find the responsible office, show the rule behind it, write the complaint and say when to ask again, in English, Hindi and Marathi.
+- **Agents that work across websites:** another site's agent can ask VishwaGuru which office is responsible, after its visitor agrees. The demo site in [`demo/shanti-nagar-residents`](./demo/shanti-nagar-residents) does this.
+- **Find My MLA works again:** the lookup had stopped finding any pincode. All 20 sample pincodes now return their MLA.
+- **Updated MLA names:** six of the 19 names now match the November 2024 election results.
+- **Real numbers on the home page:** the count comes from the database. It used to start from a typed-in 1240.
+- **Better pincode ranges:** Satara, Kolhapur and Solapur pincodes no longer match Thane.
+
+Both agent sites pass the [agentic-web conformance check](https://github.com/cognizant-ai-labs/agentic-web/blob/main/conformance/README.md) in Chrome with a scripted model, and it runs again on every pull request that changes them.
+
+**Not tested yet:** a chat with a real AI model, and the Hindi and Marathi text, which a native speaker still has to read.
 
 ---
 
