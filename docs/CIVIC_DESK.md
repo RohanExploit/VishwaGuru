@@ -4,17 +4,17 @@ Five AI agents that take a local problem to the right office. They run in the vi
 
 ## Status
 
-Built, and tested everywhere except a real browser with a real AI model. Update this list as each check is run.
+Built, and tested with a scripted model, not yet with a real one. Update this list as each check is run.
 
 | Check | State |
 |---|---|
 | Rules, letters, translations and file consistency (`frontend/agent-tests`) | Passes |
 | Toolkit build of both networks | Passes with no warnings |
 | Toolkit conformance check, public files | Passes on the local server and on this repository's own backend |
-| Toolkit conformance check, page | Not run: it needs Chrome |
+| Toolkit conformance check of both sites in Chrome, with a scripted model (`.github/workflows/civic-desk.yml`) | Passes on every change to the desk |
 | The page and the runtime in jsdom, with a scripted model | Run by hand: all five agents answer and the letter reaches the page |
 | A call from the demo site, allowed and declined, with a scripted model | Run by hand: no contact before Allow, none after Decline, and the desk never gets the key |
-| The page in a real browser | Not run |
+| A person using the page, on a phone and a computer | Not done |
 | A chat with a real AI model | Not run: it needs a key |
 | Hindi and Marathi text read by a native speaker | Not done |
 
