@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "vishwaguru_civic_desk",
+      "front_man": "civic_front_desk",
+      "aliases": [
+        "vishwaguru_civic_desk",
+        "civic_front_desk"
+      ],
+      "url": "vishwaguru_civic_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

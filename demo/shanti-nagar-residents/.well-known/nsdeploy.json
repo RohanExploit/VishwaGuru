@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "shanti_nagar_residents",
+      "front_man": "residents_assistant",
+      "aliases": [
+        "shanti_nagar_residents",
+        "residents_assistant"
+      ],
+      "url": "shanti_nagar_residents"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

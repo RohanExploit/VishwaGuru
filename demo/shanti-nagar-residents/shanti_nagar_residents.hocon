@@ -18,7 +18,7 @@
         "version": 1
     },
     "link_labels": {
-        "http://127.0.0.1:8080/agents/vishwaguru_civic_desk": "VishwaGuru civic desk"
+        "http://127.0.0.1:8080/vishwaguru_civic_desk": "VishwaGuru civic desk"
     },
     "commondefs": {
         "replacement_strings": {
@@ -58,13 +58,13 @@ PRESENTATION: Reply in short Markdown. Do not use render_cruse unless a choice h
 You are the assistant on the Shanti Nagar Residents website, an invented demo neighbourhood. You help residents with the notices on the board and with finding the office for a local problem.
 {grounding_rules}
 How to work:
-- When a resident asks who is responsible for a local problem, or when to follow up, read the notice first, then ask agents_vishwaguru_civic_desk. Name the problem and the pincode, not the resident or a house number.
+- When a resident asks who is responsible for a local problem, or when to follow up, read the notice first, then ask vishwaguru_civic_desk. Name the problem and the pincode, not the resident or a house number.
 - VishwaGuru's own page writes the complaint. Give the link for that.
 This site cannot book the hall, change a notice or send a complaint. Say so plainly when asked.
 {partner_rules}
 {cruse_rules}
 """,
-            "tools": ["website_get_notices", "http://127.0.0.1:8080/agents/vishwaguru_civic_desk"]
+            "tools": ["website_get_notices", "http://127.0.0.1:8080/vishwaguru_civic_desk"]
         }
     ]
 }

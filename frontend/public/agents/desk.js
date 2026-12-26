@@ -77,7 +77,7 @@ export class Desk {
     }
     this.answer = { place, office, plan };
     this.renderAnswer();
-    this.showError(place && !place.ok ? place.reason : '');
+    this.showError(place && !place.ok ? TEXT[this.language].unknownPincode : '');
     $('#answer-title').focus();
   }
 

@@ -4,18 +4,19 @@ Five AI agents that take a local problem to the right office. They run in the vi
 
 ## Status
 
-Written, and only partly tested. Update this list as each check is run.
+Built, and tested everywhere except a real browser with a real AI model. Update this list as each check is run.
 
 | Check | State |
 |---|---|
-| Rules, letters, translations and file consistency (`frontend/agent-tests`) | Run, passes |
-| Toolkit build of both networks | Not run |
-| Toolkit conformance check | Not run |
-| The page in a browser, with and without a key | Not run |
-| A call from the demo site, allowed and declined | Not run |
+| Rules, letters, translations and file consistency (`frontend/agent-tests`) | Passes |
+| Toolkit build of both networks | Passes with no warnings |
+| Toolkit conformance check, public files | Passes on the local server and on this repository's own backend |
+| Toolkit conformance check, page | Not run: it needs Chrome |
+| The page and the runtime in jsdom, with a scripted model | Run by hand: all five agents answer and the letter reaches the page |
+| A call from the demo site, allowed and declined, with a scripted model | Run by hand: no contact before Allow, none after Decline, and the desk never gets the key |
+| The page in a real browser | Not run |
+| A chat with a real AI model | Not run: it needs a key |
 | Hindi and Marathi text read by a native speaker | Not done |
-
-The assistant can't start until the toolkit build has written the network files. The form works without them.
 
 ## The agents
 
@@ -51,11 +52,11 @@ cp -R frontend/public/agents/runtime demo/shanti-nagar-residents/runtime
 node $SKILL/scripts/build_network.mjs demo/shanti-nagar-residents/shanti_nagar_residents.hocon --manifest demo/shanti-nagar-residents/agent-manifest.json
 
 # Serve both, in two terminals. Two host names, so the demo never sees VishwaGuru's saved key.
-node $SKILL/scripts/serve_site.mjs frontend/public --port 8080 --open-as 127.0.0.1
+node $SKILL/scripts/serve_site.mjs frontend/public/agents --port 8080 --open-as 127.0.0.1
 node $SKILL/scripts/serve_site.mjs demo/shanti-nagar-residents --port 8081 --open-as localhost
 ```
 
-Open `http://127.0.0.1:8080/agents/index.html` and `http://localhost:8081/`. Commit the files the build writes: the `.network.json`, `agent-mcp.json`, `.well-known/` and the two files in `bridge/`.
+Open `http://127.0.0.1:8080/` and `http://localhost:8081/`. After changing an agent, commit the files the build writes: the `.network.json`, `agent-mcp.json`, `.well-known/` and the two files in `bridge/`.
 
 Tests: `node --test "frontend/agent-tests/*.test.mjs"`
 
