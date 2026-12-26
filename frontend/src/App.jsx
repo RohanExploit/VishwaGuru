@@ -167,6 +167,7 @@ function AppContent() {
   const [actionPlan, setActionPlan] = useState(null);
   const [maharashtraRepInfo, setMaharashtraRepInfo] = useState(null);
   const [recentIssues, setRecentIssues] = useState([]);
+  const [usingSampleData, setUsingSampleData] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -198,9 +199,11 @@ function AppContent() {
     try {
       const data = await issuesApi.getRecent();
       setRecentIssues(data);
+      setUsingSampleData(false);
     } catch (err) {
       console.error("Failed to fetch recent issues, using fake data", err);
       setRecentIssues(fakeRecentIssues);
+      setUsingSampleData(true);
       setError("Using sample data - unable to connect to server");
     } finally {
       setLoading(false);
@@ -288,6 +291,7 @@ function AppContent() {
                   setView={navigateToView}
                   fetchResponsibilityMap={fetchResponsibilityMap}
                   recentIssues={recentIssues}
+                  usingSampleData={usingSampleData}
                   handleUpvote={handleUpvote}
                 />
               }

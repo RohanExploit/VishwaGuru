@@ -1,10 +1,11 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { miscApi } from '../api';
 import {
   AlertTriangle, MapPin, Search, Activity, Camera, Trash2, ThumbsUp,
   Brush, Droplets, Zap, Truck, Flame, Dog, XCircle, Lightbulb, TreePine,
-  ChevronRight, ChevronUp, Shield, Monitor, Scan, Trophy,
+  ChevronRight, ChevronUp, MessageCircle, Shield, Monitor, Scan, Trophy,
   LayoutGrid, Leaf, Bug, Volume2, Users, Waves, Recycle, Eye, CheckCircle
 } from 'lucide-react';
 
@@ -56,11 +57,11 @@ const CameraCheckModal = ({ onClose }) => {
 };
 
 // ─── Home Component ────────────────────────────────────────────────────────────
-const Home = ({ setView, fetchResponsibilityMap, recentIssues, handleUpvote }) => {
+const Home = ({ setView, fetchResponsibilityMap, recentIssues, usingSampleData, handleUpvote }) => {
   const navigate = useNavigate();
   const [showCameraCheck, setShowCameraCheck] = React.useState(false);
   const [showScrollTop, setShowScrollTop] = React.useState(false);
-  const totalImpact = 1240 + (recentIssues ? recentIssues.length : 0);
+  const [stats, setStats] = React.useState(null);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -72,6 +73,15 @@ const Home = ({ setView, fetchResponsibilityMap, recentIssues, handleUpvote }) =
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Real counts from the database. Until they arrive, or if they can't, show no number.
+  React.useEffect(() => {
+    let active = true;
+    miscApi.getStats()
+      .then((data) => { if (active) setStats(data); })
+      .catch((err) => console.error("Failed to fetch stats", err));
+    return () => { active = false; };
   }, []);
 
   const categories = [
@@ -128,8 +138,9 @@ const Home = ({ setView, fetchResponsibilityMap, recentIssues, handleUpvote }) =
               <p className="text-indigo-100 text-sm mt-1 opacity-90">Making a change together</p>
             </div>
             <div className="text-right">
-              <span className="text-4xl font-extrabold block">{totalImpact}</span>
-              <span className="text-xs text-indigo-200 uppercase tracking-wider font-semibold">Issues Solved</span>
+              <span className="text-4xl font-extrabold block">{stats?.total_issues ?? '–'}</span>
+              <span className="text-xs text-indigo-200 uppercase tracking-wider font-semibold">Issues Reported</span>
+              {stats && <span className="text-xs text-indigo-200 block mt-1">{stats.resolved_issues} solved</span>}
             </div>
           </button>
 
@@ -152,6 +163,19 @@ const Home = ({ setView, fetchResponsibilityMap, recentIssues, handleUpvote }) =
             </div>
           </button>
         </div>
+
+        {/* Civic desk: a separate static page, so a plain link and not a route */}
+        <a
+          href={`${import.meta.env.BASE_URL}agents/index.html`}
+          className="flex items-center gap-4 bg-white border border-orange-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition"
+        >
+          <span className="bg-orange-50 text-orange-800 p-3 rounded-full"><MessageCircle size={24} /></span>
+          <span className="flex-1">
+            <span className="block font-bold text-gray-800">Civic help desk</span>
+            <span className="block text-sm text-gray-600">Find the right office, write the complaint and plan the follow-up, in English, हिंदी or मराठी</span>
+          </span>
+          <ChevronRight size={24} className="text-orange-800" />
+        </a>
 
         {/* Categorized Features */}
         <div className="space-y-8">
@@ -213,7 +237,7 @@ const Home = ({ setView, fetchResponsibilityMap, recentIssues, handleUpvote }) =
               <Activity size={18} className="text-orange-500" />
               <h2 className="font-bold text-gray-800">Community Activity</h2>
             </div>
-            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-full">Live Feed</span>
+            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-full">{usingSampleData ? 'Sample data' : 'Live Feed'}</span>
           </div>
           <div className="divide-y divide-gray-50 max-h-80 overflow-y-auto">
             {recentIssues && recentIssues.length > 0 ? (
@@ -239,6 +263,7 @@ const Home = ({ setView, fetchResponsibilityMap, recentIssues, handleUpvote }) =
                     </div>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleUpvote(issue.id); }}
+                      disabled={usingSampleData}
                       className="flex items-center gap-1.5 text-gray-500 hover:text-blue-600 text-xs bg-gray-50 px-2 py-1 rounded-md transition hover:bg-blue-50"
                     >
                       <ThumbsUp size={12} />
