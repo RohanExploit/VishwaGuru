@@ -11,17 +11,18 @@ const GLOBALS = ['window', 'document', 'location', 'history', 'localStorage', 's
 /** Open the page. `model` answers requests that leave it; without one, any such request throws.
  * `seconds` is how long each message may take. Visitors get 90. */
 export async function openPage({ origin = 'https://desk.example', query = '', setup = null, model = null, seconds = 90 } = {}) {
+  const isOurs = (url) => URL.canParse(url) && new URL(url).origin === origin;
   const file = (url) => FOLDER + new URL(url).pathname.slice(1);
   registerHooks({
     resolve(specifier, context, next) {
-      const base = context.parentURL?.startsWith(origin) ? context.parentURL : undefined;
-      if (specifier.startsWith(origin) || (base && /^[./]/.test(specifier))) {
+      const base = isOurs(context.parentURL) ? context.parentURL : undefined;
+      if (isOurs(specifier) || (base && /^[./]/.test(specifier))) {
         return { url: new URL(specifier, base).href, format: 'module', shortCircuit: true };
       }
       return next(specifier, context);
     },
     load(url, context, next) {
-      if (!url.startsWith(origin)) return next(url, context);
+      if (!isOurs(url)) return next(url, context);
       return { format: 'module', shortCircuit: true, source: readFileSync(file(url), 'utf8').replace('90_000', String(seconds * 1000)) };
     },
   });
@@ -39,7 +40,7 @@ export async function openPage({ origin = 'https://desk.example', query = '', se
   const network = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const url = String(input?.url || input);
-    if (url.startsWith(origin)) {
+    if (isOurs(url)) {
       try {
         return new Response(readFileSync(file(url)));
       } catch {
