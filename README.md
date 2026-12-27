@@ -23,7 +23,7 @@
 
 **Live app: https://vishwaguru.onrender.com**
 
-**Civic help desk: https://vishwaguru.onrender.com/agents/index.html**
+**Civic help desk: https://vishwaguru-desk.onrender.com/**
 
 It runs on free hosting, so the first request after a quiet spell can take up to a minute while the server wakes up. API health: https://vishwaguru-backend.onrender.com/health
 
@@ -31,7 +31,7 @@ It runs on free hosting, so the first request after a quiet spell can take up to
 
 ## What's new (December 2026)
 
-- **[Civic help desk](https://vishwaguru.onrender.com/agents/index.html):** five AI agents that run in your browser, and a plain form that needs no AI. They find the responsible office, show the rule behind it, write the complaint and say when to ask again, in English, Hindi and Marathi. They work with no AI key in guided mode, or with an AI model you connect.
+- **[Civic help desk](https://vishwaguru-desk.onrender.com/):** five AI agents that run in your browser, and a plain form that needs no AI. They find the responsible office, show the rule behind it, write the complaint and say when to ask again, in English, Hindi and Marathi. They work with no AI key in guided mode, or with an AI model you connect.
 - **Agents that work across websites:** any site's agent can ask VishwaGuru which office is responsible, after its visitor agrees. The demo site in [`demo/shanti-nagar-residents`](./demo/shanti-nagar-residents) does this.
 - **Find My MLA works again:** the lookup had stopped finding any pincode. All 20 sample pincodes now return their MLA.
 - **Updated MLA names:** six of the 19 names now match the November 2024 election results.

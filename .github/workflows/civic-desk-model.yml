@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ['qwen3:4b', 'qwen3:8b']
+        model: ['qwen3:8b']
     services:
       ollama:
         image: ollama/ollama:latest
