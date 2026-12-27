@@ -81,10 +81,6 @@ jobs:
           npx --prefix frontend playwright-core install ffmpeg
           node frontend/agent-tests/browser.mjs shots
 
-      - name: TEMP
-        if: always()
-        run: for f in shots/*.png; do convert $f -resize 900x -quality 55 /tmp/x.jpg; echo "PIC $f $(base64 -w0 /tmp/x.jpg)"; done
-
       - name: Keep the pictures and recordings
         if: always()
         uses: actions/upload-artifact@v4

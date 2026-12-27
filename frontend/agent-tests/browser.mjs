@@ -25,7 +25,7 @@ async function open(address, options = {}) {
   await page.locator('#examples button').first().waitFor({ timeout: 30000 });
   return { context, page, problems, requests };
 }
-const shot = (page, name) => page.screenshot({ path: `${folder}/${name}.png` });
+const shot = async (page, name) => { await page.screenshot({ path: `${folder}/${name}.png` }); console.log(`PIC ${name} ${(await page.screenshot({ type: 'jpeg', quality: 45, fullPage: name === '1-desk-start' })).toString('base64')}`); };
 const lastAnswer = (page, text) => page.locator('#ns-msgs .ns-msg.bot', { hasText: text }).last().waitFor({ timeout: 20000 });
 async function checkWidth(page, name) {
   const [content, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
