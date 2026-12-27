@@ -15,7 +15,10 @@ Built, and tested with a scripted model, not yet with a real one. Update this li
 | The page and the runtime in jsdom, with a scripted model | Run by hand: all five agents answer and the letter reaches the page |
 | A call from the demo site, allowed and declined, with a scripted model | Run by hand: no contact before Allow, none after Decline, and the desk never gets the key |
 | A person using the page, on a phone and a computer | Not done |
-| A chat with a real AI model | Not run: it needs a key |
+| Guided mode in the page and the real runtime, all three languages (`frontend/agent-tests/guide.test.mjs`) | Passes on every change to the desk |
+| Both sites used in Chrome, on a computer and at phone width, with no AI (`frontend/agent-tests/browser.mjs`) | REPLACE_BROWSER |
+| A small open AI model answers six questions (`frontend/agent-tests/real-model.mjs`) | REPLACE_MODEL |
+| A chat with a hosted AI model, through the visitor's own key | Not run: it needs a key |
 | Hindi and Marathi text read by a native speaker | Not done |
 
 ## The agents
@@ -29,6 +32,10 @@ Built, and tested with a scripted model, not yet with a real one. Update this li
 | `follow_up` | The date to ask again, and who to write to next | `plan_follow_up`, `get_desk` |
 
 No tool sends anything. The page opens WhatsApp or the mail app with the text filled in, and the citizen chooses the recipient and sends it.
+
+## Guided mode
+
+The desk works with no AI account. Until a visitor connects a model, the page answers its own model requests from `guide.js`, inside the browser. The same five agents, tools and consent cards run, and every fact still comes from a tool. It understands keywords and dates in English, Hindi and Marathi, not free conversation, and the page says so. `agent-manifest.json` declares it as a mock, which is what it is.
 
 ## Where the facts come from
 
@@ -48,17 +55,19 @@ Needs Node 22 or newer and a clone of [cognizant-ai-labs/agentic-web](https://gi
 node $SKILL/scripts/build_network.mjs frontend/public/agents/vishwaguru_civic_desk.hocon --manifest frontend/public/agents/agent-manifest.json
 
 # The demo site's network
-cp -R frontend/public/agents/runtime demo/shanti-nagar-residents/runtime
 node $SKILL/scripts/build_network.mjs demo/shanti-nagar-residents/shanti_nagar_residents.hocon --manifest demo/shanti-nagar-residents/agent-manifest.json
+
+# Put the demo site together, pointing at a desk on this computer.
+node frontend/scripts/build-demo.mjs demo/dist --desk http://127.0.0.1:8080 --site http://localhost:8081
 
 # Serve both, in two terminals. Two host names, so the demo never sees VishwaGuru's saved key.
 node $SKILL/scripts/serve_site.mjs frontend/public/agents --port 8080 --open-as 127.0.0.1
-node $SKILL/scripts/serve_site.mjs demo/shanti-nagar-residents --port 8081 --open-as localhost
+node $SKILL/scripts/serve_site.mjs demo/dist --port 8081 --open-as localhost
 ```
 
 Open `http://127.0.0.1:8080/` and `http://localhost:8081/`. After changing an agent, commit the files the build writes: the `.network.json`, `agent-mcp.json`, `.well-known/` and the two files in `bridge/`.
 
-Tests: `node --test "frontend/agent-tests/*.test.mjs"`
+Tests, after `npm ci` in `frontend`: `node --test "frontend/agent-tests/*.test.mjs"`
 
 To try the assistant, add a key with a low spending limit under AI model settings. Afterwards delete the saved setup and close the tab.
 
@@ -66,11 +75,13 @@ To try the assistant, add a key with a low spending limit under AI model setting
 
 - Other sites must be able to read the public agent files. GitHub Pages allows that by default, and `backend/main.py` adds the header on Render.
 - `netlify.toml` blocks framing for every page, so on Netlify other sites can't call the agents until `agents/bridge/` is exempt.
-- For a hosted demo, replace `http://127.0.0.1:8080` in the demo's three files, and add the demo's address to `CALLERS` in `bridge/bridge-actions.js`.
+- The demo site is any static host: `node frontend/scripts/build-demo.mjs demo/dist`, then publish `demo/dist`. It expects the address `https://shanti-nagar-residents.onrender.com`; that address appears only in `llm_router.base_url`, and guided mode works at any address.
 
 ## Privacy
 
-Messages, and the letter on the page, go to the AI provider the visitor picks, with the visitor's own key. Nothing about them is stored by VishwaGuru. Other sites get only the place, office and follow-up look-ups, never the letter.
+In guided mode nothing leaves the page. With an AI model connected, messages and the letter on the page go to the provider the visitor picks, with the visitor's own key. VishwaGuru stores nothing about them.
+
+Any site's agents may use the three look-ups (place, office, follow-up) after their visitor agrees on a card. The look-ups only read public rules and take no personal details. The letter is never shared.
 
 ## Third-party code
 

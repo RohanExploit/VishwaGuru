@@ -3,9 +3,9 @@
 import { ACTIONS } from '../action-definitions.js';
 import { findOffice, findPlace, planFollowUp } from '../civic-rules.js';
 
-// The sites that may call these look-ups, as exact origins. Only the local demo site is here.
-// Add the demo's https origin when it has one.
-export const CALLERS = ['http://localhost:8081'];
+// Any site may call these: they only read public rules, and take no personal details. The
+// visitor still agrees on a card on the calling site first. Never share a write this way.
+export const CALLERS = ['*'];
 
 const share = (definition, execute) => ({
   ...definition, availability: 'bridge', callerOrigins: CALLERS, execute,

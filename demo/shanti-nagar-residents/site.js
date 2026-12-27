@@ -1,5 +1,9 @@
 // Starts the demo site's assistant. The notice board works without it.
 // Adapted from the agentify-website template in cognizant-ai-labs/agentic-web (Apache-2.0).
+// These come from the civic desk: frontend/scripts/build-demo.mjs copies them into shared/.
+import { showExamples } from './shared/examples.js';
+import { installGuide } from './shared/guide-router.js';
+
 const status = document.querySelector('#assistant-status');
 
 /** Name the consent card and move focus to its title, so a stray Enter allows nothing. */
@@ -16,6 +20,8 @@ function focusConsentCard() {
 async function start() {
   const base = new URL('./', import.meta.url).href;
   try {
+    const manifest = await (await fetch(new URL('agent-manifest.json', base))).json();
+    installGuide(manifest.llm_router.base_url);
     const { boot } = await import('./runtime/index.js');
     const { engine } = await boot('#agent-app', {
       originUrl: base,
@@ -29,7 +35,14 @@ async function start() {
       if (document.activeElement === document.body) document.querySelector('#ns-input')?.focus();
       return decision;
     };
-    const ready = engine.mockLLM || engine.publisherFundedLLM || (engine.byokKey && engine.byokKey !== 'demo');
+    if (engine.mockLLM) {
+      status.textContent = 'Guided mode: the agents answer from the notice board and VishwaGuru\'s rules, with no AI and no key.';
+      const badge = document.querySelector('#agent-app .ns-llmbadge');
+      if (badge) badge.textContent = 'Guided mode, no AI';
+    }
+    showExamples(document.querySelector('#examples'), 'Try one:', manifest.networks[0].sample_queries);
+    if (engine.mockLLM) return;
+    const ready = engine.publisherFundedLLM || (engine.byokKey && engine.byokKey !== 'demo');
     status.textContent = ready
       ? 'The assistant is connected.'
       : 'The assistant needs your AI provider key. Add it in the AI model settings below.';
