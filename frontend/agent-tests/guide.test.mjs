@@ -26,6 +26,13 @@ test('it finds the district and the office, with the rules', async () => {
   assert.deepEqual(states, ['answered', 'answered', 'answered', '', '']);
 });
 
+test('a pincode in the place appears once in the letter', async () => {
+  fresh();
+  await ask(TEXT.en.examples[1]);
+  await ask('Opposite the bus stand, Satara 415001');
+  assert.equal(box('whatsapp').match(/415001/g).length, 1);
+});
+
 for (const [language, place, office] of [['en', 'Near the bus stand, Satara', /PWD/], ['hi', 'शिवाजी चौक के पास', /Sanitation/], ['mr', 'बस स्टँडसमोर, सातारा', /PWD/]]) {
   test(`it asks for the place, then writes the letter (${language})`, async () => {
     fresh();

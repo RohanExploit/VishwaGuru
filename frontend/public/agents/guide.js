@@ -211,7 +211,8 @@ function letterWriter({ facts, has, results }) {
     language: facts.language,
     issue: facts.issue,
     place: facts.place || `${guide.pincode} ${facts.pincode}`,
-    pincode: facts.place ? facts.pincode : '',
+    // The pincode is often part of the place already.
+    pincode: facts.place && !latinDigits(facts.place).replace(/\s/g, '').includes(facts.pincode) ? facts.pincode : '',
     problem: facts.problem || ISSUE_NAMES[facts.language][facts.issue],
     office: office.office,
     reportedOn: todayInIndia(),
