@@ -81,10 +81,6 @@ jobs:
           npm install --prefix frontend --no-save --no-audit --no-fund playwright-core@1.66.1
           npx --prefix frontend playwright-core install ffmpeg
           node frontend/agent-tests/browser.mjs shots
-          node frontend/agent-tests/record-demo.mjs shots/demo
-          sudo apt-get install -yq ffmpeg > /dev/null
-          ffmpeg -v error -i shots/demo/*.webm -c:v libx264 -crf 27 -pix_fmt yuv420p -movflags +faststart shots/demo.mp4
-          ls -la shots; for t in 3 14 30 44 60 72 85 98; do ffmpeg -v error -ss $t -i shots/demo.mp4 -frames:v 1 -q:v 7 /tmp/f$t.jpg && echo "PIC t$t $(base64 -w0 /tmp/f$t.jpg)"; done
 
       - name: Keep the pictures and recordings
         if: always()
@@ -94,22 +90,46 @@ jobs:
           path: shots
           if-no-files-found: ignore
 
-  # The address the contest will check. It fails until the change under test is live.
+  # The live addresses, as the contest will see them. Run by hand, after a change is live.
   live:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    continue-on-error: true
+    timeout-minutes: 25
+    env:
+      DESK: https://vishwaguru-desk.onrender.com/
+      SITE: https://shanti-nagar-residents.onrender.com/
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - name: Get the contest toolkit
+        uses: actions/checkout@v4
+        with:
           repository: cognizant-ai-labs/agentic-web
           ref: 3655714f0182f834c561b78ba012a9c604b569c1
+          path: toolkit
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Headers on the live files
-        run: |
-          curl -sSI -H 'Origin: https://example.org' https://vishwaguru-desk.onrender.com/agent-manifest.json
       - name: Conformance, live civic desk
-        run: node conformance/check_site.mjs https://vishwaguru-desk.onrender.com/
+        run: node toolkit/conformance/check_site.mjs "$DESK"
+      - name: Conformance, live demo site
+        if: success() || failure()
+        run: node toolkit/conformance/check_site.mjs "$SITE"
+      - name: Use both live sites in Chrome, and record the demo video
+        if: success() || failure()
+        run: |
+          sudo apt-get install -yq fonts-noto-core ffmpeg > /dev/null
+          npm install --prefix frontend --no-save --no-audit --no-fund --no-package-lock playwright-core@1.66.1
+          npx --prefix frontend playwright-core install ffmpeg
+          node frontend/agent-tests/browser.mjs shots
+          node frontend/agent-tests/record-demo.mjs shots/demo
+          ffmpeg -v error -i shots/demo/*.webm -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart shots/demo.mp4
+      - name: Keep the pictures and the video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: civic-desk-live
+          path: shots
+          if-no-files-found: ignore
