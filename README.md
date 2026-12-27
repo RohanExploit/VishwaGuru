@@ -31,8 +31,8 @@ It runs on free hosting, so the first request after a quiet spell can take up to
 
 ## What's new (December 2026)
 
-- **[Civic help desk](https://vishwaguru.onrender.com/agents/index.html):** five AI agents that run in your browser, and a plain form that needs no AI. They find the responsible office, show the rule behind it, write the complaint and say when to ask again, in English, Hindi and Marathi.
-- **Agents that work across websites:** another site's agent can ask VishwaGuru which office is responsible, after its visitor agrees. The demo site in [`demo/shanti-nagar-residents`](./demo/shanti-nagar-residents) does this.
+- **[Civic help desk](https://vishwaguru.onrender.com/agents/index.html):** five AI agents that run in your browser, and a plain form that needs no AI. They find the responsible office, show the rule behind it, write the complaint and say when to ask again, in English, Hindi and Marathi. They work with no AI key in guided mode, or with an AI model you connect.
+- **Agents that work across websites:** any site's agent can ask VishwaGuru which office is responsible, after its visitor agrees. The demo site in [`demo/shanti-nagar-residents`](./demo/shanti-nagar-residents) does this.
 - **Find My MLA works again:** the lookup had stopped finding any pincode. All 20 sample pincodes now return their MLA.
 - **Updated MLA names:** six of the 19 names now match the November 2024 election results.
 - **Real numbers on the home page:** the count comes from the database. It used to start from a typed-in 1240.
@@ -40,7 +40,7 @@ It runs on free hosting, so the first request after a quiet spell can take up to
 
 Both agent sites pass the [agentic-web conformance check](https://github.com/cognizant-ai-labs/agentic-web/blob/main/conformance/README.md) in Chrome with a scripted model, and it runs again on every pull request that changes them.
 
-**Not tested yet:** a chat with a real AI model, and the Hindi and Marathi text, which a native speaker still has to read.
+**Not tested yet:** a chat with a hosted AI model, and the Hindi and Marathi text, which a native speaker still has to read.
 
 ---
 
@@ -84,7 +84,7 @@ Citizen describes issue  →  VishwaGuru AI (Gemini)  →  Action plan + draft m
 
 The civic help desk (`/agents/index.html`) runs five AI agents in the visitor's own browser: a front desk, a place finder, an office finder, a letter writer and a follow-up planner. They answer from VishwaGuru's own rules and show which rule they used. They can't send anything: the citizen edits the letter and sends it.
 
-The form on the same page uses the same rules with no AI and no key. Other websites' agents can ask three of the look-ups after their visitor agrees, and [`demo/shanti-nagar-residents`](./demo/shanti-nagar-residents) is an invented site that does so.
+With no AI key the agents run in guided mode, which answers from the rules. The form on the same page needs no agents at all. Any other website's agent can ask three of the look-ups after its visitor agrees, and [`demo/shanti-nagar-residents`](./demo/shanti-nagar-residents) is an invented site that does so.
 
 How it works, how to build it and what has not been tested yet: [`docs/CIVIC_DESK.md`](./docs/CIVIC_DESK.md).
 

@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Civic help desk | VishwaGuru</title>
   <meta name="description" content="Find the right office for a local problem in Maharashtra, write the complaint, and know when to follow up.">
-  <link rel="icon" href="../logo.png">
+  <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="desk.js"></script>
   <script type="module" src="site.js"></script>
 </head>
 <body>
   <header class="top">
-    <a href="../" data-text="back">Back to VishwaGuru</a>
+    <a href="https://vishwaguru.onrender.com/" data-text="back">Back to VishwaGuru</a>
     <label><span data-text="language">Language</span>
       <select id="language">
         <option value="en" lang="en">English</option>
@@ -26,6 +26,23 @@
     <h1 data-text="title">Civic help desk</h1>
     <p class="lead" data-text="intro">Find the right office for a local problem, write the complaint, and know when to follow up.</p>
     <p id="urgent" class="urgent" role="alert" data-text="urgent" hidden>If anyone is in danger now, call 112 first.</p>
+
+    <section id="assistant" aria-labelledby="assistant-title">
+      <h2 id="assistant-title" data-text="assistantTitle">Ask the assistant</h2>
+      <p data-text="assistantIntro">Five agents work together here.</p>
+      <p class="note" data-text="consent">Your messages go to the AI provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load. The form on this page still works.</p>
+      <ul id="agents" class="agents" hidden></ul>
+      <div id="examples" class="examples" hidden></div>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
 
     <div class="columns">
       <section aria-labelledby="form-title">
@@ -71,21 +88,6 @@
         </div>
       </section>
     </div>
-
-    <section id="assistant" aria-labelledby="assistant-title">
-      <h2 id="assistant-title" data-text="assistantTitle">Ask the assistant</h2>
-      <p data-text="assistantIntro">Five AI agents work together here.</p>
-      <p class="note" data-text="consent">Your messages go to the AI provider you choose in the settings below.</p>
-      <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load. The form above still works.</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
-        </div>
-        <div data-ns-slot="settings"></div>
-      </div>
-    </section>
 
     <p class="note" data-text="sources">The office rules and pincode ranges come from the VishwaGuru project. They cover parts of Maharashtra and may be incomplete, so check before you rely on them.</p>
   </main>

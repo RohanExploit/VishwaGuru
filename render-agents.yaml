@@ -1,0 +1,50 @@
+# The civic desk and its demo partner, each on its own address. Both are free static sites.
+# They are apart from render.yaml, so setting them up changes nothing about the main app.
+services:
+  - type: web
+    runtime: static
+    name: vishwaguru-desk
+    buildCommand: "echo 'Nothing to build'"
+    staticPublishPath: ./frontend/public/agents
+    buildFilter:
+      paths:
+        - frontend/public/agents/**
+    headers:
+      # Other sites' browsers must be able to read the public agent files.
+      - path: /*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
+
+  - type: web
+    runtime: static
+    name: shanti-nagar-residents
+    buildCommand: node frontend/scripts/build-demo.mjs demo/dist
+    staticPublishPath: ./demo/dist
+    buildFilter:
+      paths:
+        - demo/shanti-nagar-residents/**
+        - frontend/public/agents/**
+        - frontend/scripts/build-demo.mjs
+    headers:
+      # Other sites' browsers must be able to read the public agent files.
+      - path: /*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"

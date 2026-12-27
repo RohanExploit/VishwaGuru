@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shanti Nagar Residents (demo)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f5c46'/%3E%3Cpath d='M6 16 16 7l10 9v9H6z' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="notices.js"></script>
   <script type="module" src="site.js"></script>
@@ -15,13 +16,14 @@
     <section aria-labelledby="notices-title">
       <h2 id="notices-title">Notice board</h2>
       <ul id="notices"></ul>
-      <p>To report a problem yourself, use the <a id="vishwaguru-link" href="http://127.0.0.1:8080/index.html">VishwaGuru civic help desk</a>.</p>
+      <p>To report a problem yourself, use the <a id="vishwaguru-link" href="https://vishwaguru-desk.onrender.com/index.html">VishwaGuru civic help desk</a>.</p>
     </section>
     <section id="assistant" aria-labelledby="assistant-title">
       <h2 id="assistant-title">Ask about a notice</h2>
       <p>I can read the notice board, and with your OK I ask VishwaGuru's agents which office is responsible.</p>
-      <p class="note">Your messages go to the AI provider you choose in the settings below, with your own key. Before anything goes to VishwaGuru, a card shows what will be asked.</p>
+      <p class="note">Before anything goes to VishwaGuru, a card shows what will be asked. In guided mode there is no AI and no key. If you connect an AI model in the settings below, your messages go to that provider, with your own key.</p>
       <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load. The notice board still works.</p>
+      <div id="examples" class="examples" hidden></div>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
         <div class="assistant-panels">

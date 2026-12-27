@@ -1,6 +1,9 @@
 // Starts the assistant in the page. The form and the letter keep working if this fails.
 // Adapted from the agentify-website template in cognizant-ai-labs/agentic-web (Apache-2.0).
 import { desk } from './desk.js';
+import { showAgents } from './agent-strip.js';
+import { showExamples } from './examples.js';
+import { installGuide } from './guide-router.js';
 import { TEXT } from './strings.js';
 
 function needsKey(engine) {
@@ -10,6 +13,9 @@ function needsKey(engine) {
 async function start() {
   const base = new URL('./', import.meta.url).href;
   try {
+    // Until the visitor connects an AI model, the manifest's default address answers here.
+    const manifest = await (await fetch(new URL('agent-manifest.json', base))).json();
+    installGuide(manifest.llm_router.base_url);
     const { boot } = await import('./runtime/index.js');
     const { engine } = await boot('#agent-app', {
       originUrl: base,
@@ -19,7 +25,11 @@ async function start() {
       desk.setStatus('needsKey');
       return;
     }
-    desk.setStatus('connected');
+    desk.setStatus(engine.mockLLM ? 'guided' : 'connected');
+    const agents = showAgents(document.querySelector('#agents'), engine.trace, () => TEXT[desk.language].agents);
+    const examples = () => showExamples(document.querySelector('#examples'), TEXT[desk.language].tryOne, TEXT[desk.language].examples);
+    examples();
+    document.querySelector('#language').addEventListener('change', () => { examples(); agents(); });
     const first = document.querySelector('#ns-msgs .ns-msg.bot');
     if (first) first.textContent = TEXT[desk.language].greeting;
   } catch (error) {

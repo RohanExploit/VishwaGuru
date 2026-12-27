@@ -17,8 +17,8 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
-    "mock": false,
+    "base_url": "https://vishwaguru-desk.onrender.com/guide/v1",
+    "mock": true,
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [],

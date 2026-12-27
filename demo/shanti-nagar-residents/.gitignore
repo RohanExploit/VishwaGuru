@@ -1,2 +1,3 @@
-# Copied from frontend/public/agents/runtime when the demo is built. See README.md.
+# Copied from frontend/public/agents by frontend/scripts/build-demo.mjs.
 /runtime/
+/shared/
