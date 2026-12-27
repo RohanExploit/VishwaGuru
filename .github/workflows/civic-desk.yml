@@ -81,6 +81,10 @@ jobs:
           npm install --prefix frontend --no-save --no-audit --no-fund playwright-core@1.66.1
           npx --prefix frontend playwright-core install ffmpeg
           node frontend/agent-tests/browser.mjs shots
+          node frontend/agent-tests/record-demo.mjs shots/demo
+          sudo apt-get install -yq ffmpeg > /dev/null
+          ffmpeg -v error -i shots/demo/*.webm -c:v libx264 -crf 27 -pix_fmt yuv420p -movflags +faststart shots/demo.mp4
+          ls -la shots; for t in 3 14 30 44 60 72 85 98; do ffmpeg -v error -ss $t -i shots/demo.mp4 -frames:v 1 -q:v 7 /tmp/f$t.jpg && echo "PIC t$t $(base64 -w0 /tmp/f$t.jpg)"; done
 
       - name: Keep the pictures and recordings
         if: always()

@@ -45,11 +45,14 @@ main section { background: #fff; border: 1px solid #e7d8c9; border-radius: 12px;
 
 .assistant-panels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin-top: 16px;
 }
 
+/* The runtime's side panel lists whole networks, and there is one here. The five agents are
+   shown above the chat instead. The runtime still needs the panel in the page. */
+#agent-app [data-ns-slot="agents"] { display: none; }
 /* Set the height once the runtime has mounted the chat, so a failed load leaves no
    empty box. */
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 560px; }
