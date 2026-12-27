@@ -23,7 +23,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://vishwaguru.onrender.com"
+    "https://vishwaguru-desk.onrender.com"
   ],
   "peer_policy": {
     "mode": "closed",

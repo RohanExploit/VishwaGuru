@@ -54,7 +54,7 @@ jobs:
         run: |
           diff -r "$SKILL/runtime" frontend/public/agents/runtime
           node "$SKILL/scripts/build_network.mjs" frontend/public/agents/vishwaguru_civic_desk.hocon --manifest frontend/public/agents/agent-manifest.json --check
-          node "$SKILL/scripts/build_network.mjs" demo/shanti-nagar-residents/shanti_nagar_residents.hocon --manifest demo/shanti-nagar-residents/agent-manifest.json --check
+          node "$SKILL/scripts/build_network.mjs" demo/shanti-nagar-residents/shanti_nagar_residents.hocon --manifest demo/shanti-nagar-residents/agent-manifest.json --check --runtime frontend/public/agents/runtime
 
       - name: Serve both sites
         run: |
@@ -105,6 +105,6 @@ jobs:
           node-version: 22
       - name: Headers on the live files
         run: |
-          curl -sSI -H 'Origin: https://example.org' https://vishwaguru.onrender.com/agents/agent-manifest.json
+          curl -sSI -H 'Origin: https://example.org' https://vishwaguru-desk.onrender.com/agent-manifest.json
       - name: Conformance, live civic desk
-        run: node conformance/check_site.mjs https://vishwaguru.onrender.com/agents/
+        run: node conformance/check_site.mjs https://vishwaguru-desk.onrender.com/

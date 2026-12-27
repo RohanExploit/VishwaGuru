@@ -55,7 +55,7 @@ Needs Node 22 or newer and a clone of [cognizant-ai-labs/agentic-web](https://gi
 node $SKILL/scripts/build_network.mjs frontend/public/agents/vishwaguru_civic_desk.hocon --manifest frontend/public/agents/agent-manifest.json
 
 # The demo site's network
-node $SKILL/scripts/build_network.mjs demo/shanti-nagar-residents/shanti_nagar_residents.hocon --manifest demo/shanti-nagar-residents/agent-manifest.json
+node $SKILL/scripts/build_network.mjs demo/shanti-nagar-residents/shanti_nagar_residents.hocon --manifest demo/shanti-nagar-residents/agent-manifest.json --runtime frontend/public/agents/runtime
 
 # Put the demo site together, pointing at a desk on this computer.
 node frontend/scripts/build-demo.mjs demo/dist --desk http://127.0.0.1:8080 --site http://localhost:8081
@@ -73,9 +73,16 @@ To try the assistant, add a key with a low spending limit under AI model setting
 
 ## Hosting
 
-- Other sites must be able to read the public agent files. GitHub Pages allows that by default, and `backend/main.py` adds the header on Render.
-- `netlify.toml` blocks framing for every page, so on Netlify other sites can't call the agents until `agents/bridge/` is exempt.
-- The demo site is any static host: `node frontend/scripts/build-demo.mjs demo/dist`, then publish `demo/dist`. It expects the address `https://shanti-nagar-residents.onrender.com`; that address appears only in `llm_router.base_url`, and guided mode works at any address.
+`render-agents.yaml` describes two free static sites on Render, each at its own address, so that one really is another website to the other:
+
+| Site | Address | Published folder |
+|---|---|---|
+| Civic desk | `https://vishwaguru-desk.onrender.com` | `frontend/public/agents` |
+| Demo residents' site | `https://shanti-nagar-residents.onrender.com` | `demo/dist`, made by `frontend/scripts/build-demo.mjs` |
+
+Other sites' browsers must be able to read the public agent files, so both send `Access-Control-Allow-Origin: *`. The main site's own copy at `/agents/` does not send it: people can use that page, but other sites' agents can't call it, and it fails the conformance check. `netlify.toml` blocks framing for every page, which stops calls there too.
+
+If an address changes, change it in the demo's `index.html`, `agent-manifest.json` and `.hocon`, in `build-demo.mjs`, and build the demo's network again.
 
 ## Privacy
 

@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const DEMO = join(ROOT, 'demo/shanti-nagar-residents');
 const AGENTS = join(ROOT, 'frontend/public/agents');
-const DESK_ADDRESS = 'https://vishwaguru.onrender.com/agents';
+const DESK_ADDRESS = 'https://vishwaguru-desk.onrender.com';
 const SITE_ADDRESS = 'https://shanti-nagar-residents.onrender.com';
 const SHARED = ['civic-data.js', 'civic-rules.js', 'examples.js', 'guide-router.js', 'guide.js', 'strings.js'];
 const WITH_ADDRESSES = ['index.html', 'agent-manifest.json', 'shanti_nagar_residents.network.json', 'bridge/agent-manifest.json'];
@@ -27,11 +27,9 @@ cpSync(DEMO, out, { recursive: true, filter: (path) => !['.gitignore', 'README.m
 cpSync(join(AGENTS, 'runtime'), join(out, 'runtime'), { recursive: true });
 for (const name of SHARED) cpSync(join(AGENTS, name), join(out, 'shared', name));
 
-const origin = (address) => new URL(address).origin;
 for (const name of WITH_ADDRESSES) {
   let text = readFileSync(join(out, name), 'utf8');
-  // The runtime names the partner's tool after its path, so a desk at the root has no agents_ in front.
-  if (values.desk) text = text.replaceAll('agents_vishwaguru', 'vishwaguru').replaceAll(DESK_ADDRESS, values.desk).replaceAll(origin(DESK_ADDRESS), origin(values.desk));
+  if (values.desk) text = text.replaceAll(DESK_ADDRESS, values.desk);
   if (values.site) text = text.replaceAll(SITE_ADDRESS, values.site);
   writeFileSync(join(out, name), text);
 }
