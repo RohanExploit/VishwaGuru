@@ -16,7 +16,7 @@ permissions:
 jobs:
   ask:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -43,5 +43,8 @@ jobs:
       - name: Ask
         env:
           MODEL: ${{ matrix.model }}
+          # This machine has no graphics card, so each message gets 25 minutes, not a visitor's 90 seconds.
+          SECONDS: 1500
+          EFFORT: none
           MODEL_URL: http://127.0.0.1:11434/v1
         run: node frontend/agent-tests/real-model.mjs

@@ -40,7 +40,10 @@ export const TEXT = {
     consent: "In guided mode nothing leaves this page. If you connect an AI model, your messages and the letter on this page go to the AI provider you choose, with your own key. Leave out anything you don't want to share.",
     connecting: 'Connecting the assistant. If this message stays, it could not load. The form on this page still works.',
     guided: 'You are in guided mode: the five agents answer from our rules, with no AI and no key. To talk freely, connect an AI model in the settings below.',
-    guidedBadge: 'Guided mode, no AI',
+    agents: {
+      names: { civic_front_desk: 'Front desk', place_finder: 'Place finder', office_finder: 'Office finder', letter_writer: 'Letter writer', follow_up: 'Follow-up planner' },
+      working: 'working', answered: 'answered',
+    },
     tryOne: 'Try one:',
     examples: [
       'The streetlight outside my house in 415001 has been off for a week. Who fixes it?',
@@ -86,7 +89,10 @@ export const TEXT = {
     consent: 'गाइडेड मोड में इस पेज से कुछ बाहर नहीं जाता। AI मॉडल जोड़ने पर आपके संदेश और इस पेज का पत्र उस AI प्रदाता के पास जाते हैं जिसे आप चुनते हैं, और इसमें आपकी अपनी key इस्तेमाल होती है। जो साझा नहीं करना चाहते, उसे न लिखें।',
     connecting: 'सहायक जुड़ रहा है। अगर यह संदेश बना रहे, तो सहायक लोड नहीं हो सका। इस पेज का फ़ॉर्म फिर भी काम करता है।',
     guided: 'आप गाइडेड मोड में हैं: पाँचों एजेंट हमारे नियमों से जवाब देते हैं, AI और key के बिना। खुलकर बात करने के लिए नीचे सेटिंग में AI मॉडल जोड़ें।',
-    guidedBadge: 'गाइडेड मोड, बिना AI',
+    agents: {
+      names: { civic_front_desk: 'फ्रंट डेस्क', place_finder: 'जगह खोजने वाला', office_finder: 'कार्यालय खोजने वाला', letter_writer: 'पत्र लिखने वाला', follow_up: 'फ़ॉलो-अप योजनाकार' },
+      working: 'काम जारी', answered: 'हो गया',
+    },
     tryOne: 'इनमें से एक आज़माएँ:',
     examples: [
       '415001 में मेरे घर के बाहर की स्ट्रीट लाइट एक हफ़्ते से बंद है। इसे कौन ठीक करेगा?',
@@ -132,7 +138,10 @@ export const TEXT = {
     consent: 'मार्गदर्शित मोडमध्ये या पानाबाहेर काहीही जात नाही. AI मॉडेल जोडल्यास तुमचे संदेश आणि या पानावरील पत्र तुम्ही निवडलेल्या AI प्रदात्याकडे जातात, आणि तुमची स्वतःची key वापरली जाते. जे शेअर करायचे नाही ते लिहू नका.',
     connecting: 'सहायक जोडला जात आहे. हा संदेश तसाच राहिला तर सहायक लोड झाला नाही. या पानावरील फॉर्म तरीही चालतो.',
     guided: 'तुम्ही मार्गदर्शित मोडमध्ये आहात: पाचही एजंट आमच्या नियमांवरून उत्तर देतात, AI आणि key शिवाय. मोकळेपणाने बोलण्यासाठी खाली सेटिंगमध्ये AI मॉडेल जोडा.',
-    guidedBadge: 'मार्गदर्शित मोड, AI शिवाय',
+    agents: {
+      names: { civic_front_desk: 'फ्रंट डेस्क', place_finder: 'ठिकाण शोधणारा', office_finder: 'कार्यालय शोधणारा', letter_writer: 'पत्र लिहिणारा', follow_up: 'पाठपुरावा नियोजक' },
+      working: 'काम सुरू', answered: 'झाले',
+    },
     tryOne: 'यापैकी एक वापरून पाहा:',
     examples: [
       '415001 मध्ये माझ्या घराबाहेरचा पथदिवा आठवडाभर बंद आहे. तो कोण दुरुस्त करेल?',

@@ -20,7 +20,11 @@ main section { background: #fff; border: 1px solid #e7d8c9; border-radius: 12px;
 #answer dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 6px 16px; }
 #answer dt { font-weight: 600; }
 #answer dd { margin: 0; overflow-wrap: anywhere; }
-.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.agents { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; font-size: 0.92rem; }
+.agents li { padding: 6px 12px; border: 1px solid #d6d3d1; border-radius: 8px; background: #fafaf9; }
+.agents li.working { border-color: #9a3412; background: #ffedd5; font-weight: 600; }
+.agents li.answered { border-color: #15803d; background: #f0fdf4; }
+.examples { margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .examples button { padding: 8px 12px; border: 1px solid #9a3412; border-radius: 16px; background: #fff; color: #9a3412; font: inherit; font-size: 0.92rem; text-align: left; cursor: pointer; }
 .note { color: #57534e; font-size: 0.92rem; }
 .error { color: #b91c1c; font-weight: 600; min-height: 1.5em; margin: 0; }
@@ -57,6 +61,8 @@ main section { background: #fff; border: 1px solid #e7d8c9; border-radius: 12px;
 #agent-app input[type="checkbox"],
 #agent-app input[type="radio"] { width: auto; }
 #agent-app .ns-header { flex-wrap: wrap; }
+/* The line above the chat already says it is guided mode, in the page's language. */
+#agent-app .ns-llmbadge.mock { visibility: hidden; }
 /* Site label rules add margins and bold text, and the inputs inside the labels inherit
    the weight. */
 #agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }

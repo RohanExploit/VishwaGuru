@@ -1,6 +1,7 @@
 // Starts the assistant in the page. The form and the letter keep working if this fails.
 // Adapted from the agentify-website template in cognizant-ai-labs/agentic-web (Apache-2.0).
 import { desk } from './desk.js';
+import { showAgents } from './agent-strip.js';
 import { showExamples } from './examples.js';
 import { installGuide } from './guide-router.js';
 import { TEXT } from './strings.js';
@@ -25,16 +26,10 @@ async function start() {
       return;
     }
     desk.setStatus(engine.mockLLM ? 'guided' : 'connected');
-    if (engine.mockLLM) {
-      const badge = document.querySelector('#agent-app .ns-llmbadge');
-      if (badge) {
-        badge.dataset.text = 'guidedBadge';
-        badge.textContent = TEXT[desk.language].guidedBadge;
-      }
-    }
+    const agents = showAgents(document.querySelector('#agents'), engine.trace, () => TEXT[desk.language].agents);
     const examples = () => showExamples(document.querySelector('#examples'), TEXT[desk.language].tryOne, TEXT[desk.language].examples);
     examples();
-    document.querySelector('#language').addEventListener('change', examples);
+    document.querySelector('#language').addEventListener('change', () => { examples(); agents(); });
     const first = document.querySelector('#ns-msgs .ns-msg.bot');
     if (first) first.textContent = TEXT[desk.language].greeting;
   } catch (error) {

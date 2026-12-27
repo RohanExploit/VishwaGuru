@@ -14,7 +14,6 @@ const box = (id) => page.document.querySelector(`#${id}`).value;
 
 test('the page starts in guided mode and says so', () => {
   assert.equal(page.status(), TEXT.en.guided);
-  assert.equal(page.document.querySelector('.ns-llmbadge').textContent, TEXT.en.guidedBadge);
 });
 
 test('it finds the district and the office, with the rules', async () => {
@@ -23,6 +22,8 @@ test('it finds the district and the office, with the rules', async () => {
   assert.match(answer, /Satara \(please check this\)/);
   assert.match(answer, /Municipal Corporation \(Electrical Dept\)/);
   assert.match(answer, /responsibility_map\.json > streetlight/);
+  const states = [...page.document.querySelectorAll('#agents li')].map((item) => item.className);
+  assert.deepEqual(states, ['answered', 'answered', 'answered', '', '']);
 });
 
 for (const [language, place, office] of [['en', 'Near the bus stand, Satara', /PWD/], ['hi', 'शिवाजी चौक के पास', /Sanitation/], ['mr', 'बस स्टँडसमोर, सातारा', /PWD/]]) {

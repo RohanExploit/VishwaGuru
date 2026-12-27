@@ -171,7 +171,8 @@ function frontDesk({ messages, has, results }) {
   const next = steps.find(([tool]) => has(tool) && !results.has(tool));
   if (next) return call(next[0], { request: note(next[1]) });
   const answers = steps.map(([tool]) => results.get(tool)).filter(Boolean);
-  if (!facts.letter && !facts.followUp) answers.push(words.offerLetter);
+  // Only this page has a place for a letter. Another site's visitor is not looking at it.
+  if (!facts.letter && !facts.followUp && has('website_get_desk')) answers.push(words.offerLetter);
   if (facts.impossible) answers.push(words.cannot);
   return say(answers.join('\n\n'));
 }
@@ -184,7 +185,7 @@ function placeFinder({ facts, results }) {
   if (!results.has('website_find_place')) return call('website_find_place', { pincode: facts.pincode || '' });
   if (!found?.ok) return say(GUIDE[facts.language].unknownPlace);
   const districts = found.districts.join(` ${words.or} `);
-  return say(`${words.district}: ${districts}${found.certain ? '' : ` (${words.unsure})`}\n${words.rule}: ${found.rule}`);
+  return say(`${words.district}: ${districts}${found.certain ? '' : ` (${words.unsure})`}\n${words.rule}: ${found.rule.replace(/ \([^)]*\)$/, '')}`);
 }
 
 function officeFinder({ facts, results }) {
@@ -196,7 +197,7 @@ function officeFinder({ facts, results }) {
   return say([
     office.urgent && words.urgent,
     `${words.office}: ${office.office} (${levelOf(office, facts.language)})`,
-    `${words.rule}: ${office.rules.join('; ')}`,
+    `${words.rule}: ${office.rules[0].split('/').at(-1)}`,
   ].filter(Boolean).join('\n'));
 }
 

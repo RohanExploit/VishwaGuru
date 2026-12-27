@@ -8,8 +8,9 @@ import { JSDOM } from 'jsdom';
 const FOLDER = fileURLToPath(new URL('../public/agents/', import.meta.url));
 const GLOBALS = ['window', 'document', 'location', 'history', 'localStorage', 'sessionStorage', 'Option', 'HTMLElement', 'Element', 'Node', 'KeyboardEvent', 'MutationObserver', 'DOMParser', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame'];
 
-/** Open the page. `model` answers requests that leave it; without one, any such request throws. */
-export async function openPage({ origin = 'https://desk.example', query = '', setup = null, model = null } = {}) {
+/** Open the page. `model` answers requests that leave it; without one, any such request throws.
+ * `seconds` is how long each message may take. Visitors get 90. */
+export async function openPage({ origin = 'https://desk.example', query = '', setup = null, model = null, seconds = 90 } = {}) {
   const file = (url) => FOLDER + new URL(url).pathname.slice(1);
   registerHooks({
     resolve(specifier, context, next) {
@@ -21,7 +22,7 @@ export async function openPage({ origin = 'https://desk.example', query = '', se
     },
     load(url, context, next) {
       if (!url.startsWith(origin)) return next(url, context);
-      return { format: 'module', shortCircuit: true, source: readFileSync(file(url), 'utf8') };
+      return { format: 'module', shortCircuit: true, source: readFileSync(file(url), 'utf8').replace('90_000', String(seconds * 1000)) };
     },
   });
 

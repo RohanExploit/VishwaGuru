@@ -79,5 +79,7 @@ a { color: #0f5c46; }
 #agent-app .ns-consent-actions button { white-space: nowrap; }
 @media (max-width: 760px) { .assistant-panels { grid-template-columns: 1fr; } }
 
-.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* The line above the chat already says it is guided mode. */
+#agent-app .ns-llmbadge.mock { visibility: hidden; }
+.examples { margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .examples button { padding: 8px 12px; border: 1px solid #0f5c46; border-radius: 16px; background: #fff; color: #0f5c46; font: inherit; font-size: 0.92rem; text-align: left; cursor: pointer; }

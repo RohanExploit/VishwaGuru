@@ -37,8 +37,6 @@ async function start() {
     };
     if (engine.mockLLM) {
       status.textContent = 'Guided mode: the agents answer from the notice board and VishwaGuru\'s rules, with no AI and no key.';
-      const badge = document.querySelector('#agent-app .ns-llmbadge');
-      if (badge) badge.textContent = 'Guided mode, no AI';
     }
     showExamples(document.querySelector('#examples'), 'Try one:', manifest.networks[0].sample_queries);
     if (engine.mockLLM) return;

@@ -37,6 +37,7 @@ function noteCalls(messages) {
 }
 
 const page = await openPage({
+  seconds: Number(process.env.SECONDS || 90),
   setup: ({ sessionStorage }) => {
     sessionStorage.setItem('nsweb-byok-tab-key', MODEL_KEY);
     sessionStorage.setItem('nsweb-byok-router', MODEL_URL);
@@ -44,8 +45,11 @@ const page = await openPage({
   },
   model: (network, url, init) => {
     if (!url.startsWith(MODEL_URL)) throw new Error(`The page contacted ${url}`);
-    if (init?.body) noteCalls(JSON.parse(init.body).messages);
-    return network(url, init);
+    if (!init?.body) return network(url, init);
+    const body = JSON.parse(init.body);
+    noteCalls(body.messages);
+    if (process.env.EFFORT) body.reasoning_effort = process.env.EFFORT;
+    return network(url, { ...init, body: JSON.stringify(body) });
   },
 });
 if (page.engine.mockLLM) throw new Error('The page is still in guided mode.');
