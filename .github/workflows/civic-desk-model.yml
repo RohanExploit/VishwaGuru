@@ -3,11 +3,6 @@ name: Civic desk with a real AI model
 # Asks the agents real questions through a small open model on GitHub's own machine. No account,
 # no key and no cost. A model varies, so a red result here is something to read, not a broken build.
 on:
-  pull_request:
-    paths:
-      - 'frontend/public/agents/vishwaguru_civic_desk.hocon'
-      - 'frontend/agent-tests/real-model.mjs'
-      - '.github/workflows/civic-desk-model.yml'
   workflow_dispatch:
 
 permissions:

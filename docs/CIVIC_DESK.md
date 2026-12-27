@@ -17,7 +17,7 @@ Built, and tested with a scripted model, not yet with a real one. Update this li
 | A person using the page, on a phone and a computer | Not done |
 | Guided mode in the page and the real runtime, all three languages (`frontend/agent-tests/guide.test.mjs`) | Passes on every change to the desk |
 | Both sites used in Chrome, on a computer and at phone width, with no AI (`frontend/agent-tests/browser.mjs`) | Passes on every change to the desk |
-| A small open AI model answers six questions (`frontend/agent-tests/real-model.mjs`) | REPLACE_MODEL |
+| A small open AI model answers six questions (`frontend/agent-tests/real-model.mjs`) | Started by hand; no finished result yet, because it is slow on GitHub's machines |
 | A chat with a hosted AI model, through the visitor's own key | Not run: it needs a key |
 | Hindi and Marathi text read by a native speaker | Not done |
 
