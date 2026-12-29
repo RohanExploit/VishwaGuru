@@ -34,11 +34,40 @@ def add_missing_columns():
                     logger.error(f"Could not add column {table.name}.{column.name}: {e}")
 
 
+def lock_down_tables():
+    """Turn on Postgres row-level security for the app's own tables.
+
+    Some Postgres hosts also serve the public schema over a web API. Row-level
+    security keeps that API away from tables only this backend should touch.
+    No policies are added, so that API gets nothing. This app connects as the
+    tables' owner, and owners are not subject to row-level security.
+    """
+    if engine.dialect.name != "postgresql":
+        return
+    from sqlalchemy import inspect
+    from backend.database import Base
+    import backend.models  # noqa: F401  (registers the tables on Base)
+
+    existing_tables = set(inspect(engine).get_table_names())
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+        for table in Base.metadata.sorted_tables:
+            if table.name not in existing_tables:
+                continue
+            try:
+                conn.execute(text(f'ALTER TABLE "{table.name}" ENABLE ROW LEVEL SECURITY'))
+            except Exception as e:
+                logger.error(f"Could not enable row-level security on {table.name}: {e}")
+
+
 def migrate_db():
     try:
         add_missing_columns()
     except Exception as e:
         logger.error(f"Schema sync failed: {e}")
+    try:
+        lock_down_tables()
+    except Exception as e:
+        logger.error(f"Could not lock down tables: {e}")
     _legacy_migrations()
 
 
