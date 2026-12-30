@@ -352,10 +352,10 @@ async def ai_status(probe: bool = Query(False, description="Make one tiny real c
     """Which AI backend is configured and, with ?probe=true, whether it actually answers."""
     info = {"mode": API_MODE, "model": VISION_MODEL if API_MODE != "none" else None}
     if probe and API_MODE == "gemini":
-        from backend.gemini_rest import gemini_generate, GeminiError
+        from backend.gemini_rest import gemini_generate_with_model, GeminiError
         try:
-            reply = await gemini_generate("Reply with the single word: ok")
-            info.update(working=True, reply=reply[:40])
+            reply, answered_by = await gemini_generate_with_model("Reply with the single word: ok")
+            info.update(working=True, reply=reply[:40], answered_by=answered_by)
         except GeminiError as e:
             info.update(working=False, error=str(e), status_code=e.status_code)
     return info
