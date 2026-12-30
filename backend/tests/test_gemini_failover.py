@@ -28,6 +28,7 @@ def _use_replies(monkeypatch, replies):
         gemini_rest.httpx, "AsyncClient",
         lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw),
     )
+    monkeypatch.setattr(gemini_rest, "_failed_at", {})
     monkeypatch.setattr(gemini_rest, "GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(gemini_rest, "GEMINI_MODEL", "main")
     monkeypatch.setattr(gemini_rest, "GEMINI_FALLBACK_MODELS", ["second", "third"])
@@ -60,3 +61,14 @@ def test_no_retries_once_every_model_has_failed(monkeypatch):
     with pytest.raises(GeminiError):
         asyncio.run(wrapped("x"))
     assert calls == ["main", "second", "third"]
+
+
+def test_a_failed_model_is_skipped_then_tried_again(monkeypatch):
+    calls = _use_replies(monkeypatch, {"main": 503, "second": 200})
+    asyncio.run(gemini_generate_with_model("x"))
+    asyncio.run(gemini_generate_with_model("x"))
+    assert calls == ["main", "second", "second"]
+
+    gemini_rest._failed_at["main"] -= gemini_rest._COOLDOWN_SECONDS + 1
+    asyncio.run(gemini_generate_with_model("x"))
+    assert calls[3:] == ["main", "second"]

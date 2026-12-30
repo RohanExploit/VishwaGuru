@@ -8,6 +8,7 @@ import base64
 import io
 import logging
 import os
+import time
 from typing import Optional
 
 import httpx
@@ -27,6 +28,9 @@ GEMINI_FALLBACK_MODELS = [
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 _TIMEOUT_SECONDS = 12.0
 _MAX_IMAGE_DIM = 1024
+# A model that just failed is tried last for this long, so users don't wait for it.
+_COOLDOWN_SECONDS = 300.0
+_failed_at: dict[str, float] = {}
 
 
 # A bad request or a bad key fails the same way on every model.
@@ -86,7 +90,11 @@ async def gemini_generate_with_model(prompt: str, image_path: Optional[str] = No
     if image_path:
         parts.append(_image_part(image_path))
 
-    models = list(dict.fromkeys([GEMINI_MODEL, *GEMINI_FALLBACK_MODELS]))
+    now = time.monotonic()
+    models = sorted(
+        dict.fromkeys([GEMINI_MODEL, *GEMINI_FALLBACK_MODELS]),
+        key=lambda m: now - _failed_at.get(m, float("-inf")) < _COOLDOWN_SECONDS,
+    )
     last_error: Optional[GeminiError] = None
     async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
         for model in models:
@@ -97,7 +105,9 @@ async def gemini_generate_with_model(prompt: str, image_path: Optional[str] = No
                 last_error = e
                 if e.status_code in _SAME_ON_EVERY_MODEL:
                     break
+                _failed_at[model] = time.monotonic()
                 continue
+            _failed_at.pop(model, None)
             if model != GEMINI_MODEL:
                 logger.warning(f"Gemini answered with fallback model {model}")
             return text, model
