@@ -21,7 +21,7 @@ _NO_RETRY_STATUS = {400, 401, 403, 404, 429}
 
 
 def _should_give_up(error: Exception) -> bool:
-    return getattr(error, "status_code", None) in _NO_RETRY_STATUS
+    return getattr(error, "give_up", False) or getattr(error, "status_code", None) in _NO_RETRY_STATUS
 
 
 def exponential_backoff_retry(
