@@ -65,4 +65,4 @@ jobs:
 
       - name: Print pictures
         run: |
-          for f in 8-free-ai-offer 9-free-ai-on 10-free-ai-phone; do convert shots/$f.png -quality 70 $f.jpg; echo "BEGIN $f"; base64 -w 3000 $f.jpg; echo "END $f"; done
+          for f in 8-free-ai-offer 9-free-ai-on 10-free-ai-phone; do echo "BEGIN $f"; base64 -w 3000 shots/$f.png; echo "END $f"; done
