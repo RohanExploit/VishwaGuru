@@ -26,6 +26,12 @@ main section { background: #fff; border: 1px solid #e7d8c9; border-radius: 12px;
 .agents li.answered { border-color: #15803d; background: #f0fdf4; }
 .examples { margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .examples button { padding: 8px 12px; border: 1px solid #9a3412; border-radius: 16px; background: #fff; color: #9a3412; font: inherit; font-size: 0.92rem; text-align: left; cursor: pointer; }
+.free-ai { margin: 12px 0; padding: 14px 16px; border: 1px solid #9a3412; border-radius: 8px; background: #fff7ed; }
+.free-ai p { margin: 0 0 8px; }
+.free-ai p:empty { display: none; }
+.free-ai p:first-child { font-weight: 600; }
+.free-ai button { margin: 4px 0; padding: 10px 16px; border: 1px solid #9a3412; border-radius: 8px; background: #9a3412; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.free-ai button:disabled { opacity: 0.6; cursor: wait; }
 .note { color: #57534e; font-size: 0.92rem; }
 .error { color: #b91c1c; font-weight: 600; min-height: 1.5em; margin: 0; }
 .urgent { padding: 12px 16px; border: 2px solid #b91c1c; border-radius: 8px; background: #fef2f2; color: #7f1d1d; font-weight: 700; }

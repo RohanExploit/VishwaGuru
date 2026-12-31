@@ -61,6 +61,7 @@ from backend.maharashtra_locator import (
     find_constituency_by_pincode,
     find_mla_by_constituency
 )
+from backend.desk_ai import router as desk_ai_router
 from backend.init_db import migrate_db
 from backend.grievance_service import GrievanceService
 from backend.pothole_detection import detect_potholes, validate_image_for_processing
@@ -278,6 +279,7 @@ for _default_origin in (
     "http://democraticgenz.me",    # until its HTTPS certificate is issued
     "https://fixmybharat.netlify.app",
     "https://vishwaguru.onrender.com",
+    "https://vishwaguru-desk.onrender.com",  # the civic desk's free AI try-out
 ):
     if _default_origin not in allowed_origins:
         allowed_origins.append(_default_origin)
@@ -310,6 +312,8 @@ app.add_middleware(
 
 # Enable Gzip compression
 app.add_middleware(GZipMiddleware, minimum_size=500)
+
+app.include_router(desk_ai_router)
 
 @app.get("/api", response_model=SuccessResponse)
 def root():
