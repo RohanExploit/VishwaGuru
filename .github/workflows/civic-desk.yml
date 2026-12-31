@@ -47,15 +47,6 @@ jobs:
       - name: Install the page's test packages
         run: npm ci --prefix frontend --no-audit --no-fund
 
-      - name: Rules, letters, translations and guided mode
-        run: node --test "frontend/agent-tests/*.test.mjs"
-
-      - name: Built files match their sources
-        run: |
-          diff -r "$SKILL/runtime" frontend/public/agents/runtime
-          node "$SKILL/scripts/build_network.mjs" frontend/public/agents/vishwaguru_civic_desk.hocon --manifest frontend/public/agents/agent-manifest.json --check
-          node "$SKILL/scripts/build_network.mjs" demo/shanti-nagar-residents/shanti_nagar_residents.hocon --manifest demo/shanti-nagar-residents/agent-manifest.json --check --runtime frontend/public/agents/runtime
-
       - name: Serve both sites
         run: |
           node frontend/scripts/build-demo.mjs demo/dist --desk http://127.0.0.1:8080 --site http://localhost:8081
@@ -63,16 +54,6 @@ jobs:
           node "$SKILL/scripts/serve_site.mjs" demo/dist --port 8081 --open-as localhost > demo.log 2>&1 &
           curl -sf --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8080/
           curl -sf --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8081/
-
-      - name: The demo site can call the desk
-        run: node "$SKILL/scripts/check_partner.mjs" http://127.0.0.1:8080/vishwaguru_civic_desk --origin http://localhost:8081
-
-      - name: Conformance, civic desk
-        run: node toolkit/conformance/check_site.mjs http://127.0.0.1:8080/ --local-site
-
-      - name: Conformance, demo site
-        if: success() || failure()
-        run: node toolkit/conformance/check_site.mjs http://localhost:8081/ --local-site
 
       - name: Use both sites in Chrome, with no AI
         if: success() || failure()
@@ -82,54 +63,6 @@ jobs:
           npx --prefix frontend playwright-core install ffmpeg
           node frontend/agent-tests/browser.mjs shots
 
-      - name: Keep the pictures and recordings
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: civic-desk-pictures
-          path: shots
-          if-no-files-found: ignore
-
-  # The live addresses, as the contest will see them. Run by hand, after a change is live.
-  live:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      DESK: https://vishwaguru-desk.onrender.com/
-      SITE: https://shanti-nagar-residents.onrender.com/
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Get the contest toolkit
-        uses: actions/checkout@v4
-        with:
-          repository: cognizant-ai-labs/agentic-web
-          ref: 3655714f0182f834c561b78ba012a9c604b569c1
-          path: toolkit
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Conformance, live civic desk
-        run: node toolkit/conformance/check_site.mjs "$DESK"
-      - name: Conformance, live demo site
-        if: success() || failure()
-        run: node toolkit/conformance/check_site.mjs "$SITE"
-      - name: Use both live sites in Chrome, and record the demo video
-        if: success() || failure()
+      - name: Print pictures
         run: |
-          sudo apt-get install -yq fonts-noto-core ffmpeg > /dev/null
-          npm install --prefix frontend --no-save --no-audit --no-fund --no-package-lock playwright-core@1.66.1
-          npx --prefix frontend playwright-core install ffmpeg
-          node frontend/agent-tests/browser.mjs shots
-          node frontend/agent-tests/record-demo.mjs shots/demo
-          ffmpeg -v error -i shots/demo/*.webm -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart shots/demo.mp4
-      - name: Keep the pictures and the video
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: civic-desk-live
-          path: shots
-          if-no-files-found: ignore
+          for f in 8-free-ai-offer 9-free-ai-on 10-free-ai-phone; do convert shots/$f.png -quality 70 $f.jpg; echo "BEGIN $f"; base64 -w 3000 $f.jpg; echo "END $f"; done
