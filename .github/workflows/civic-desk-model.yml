@@ -4,12 +4,39 @@ name: Civic desk with a real AI model
 # no key and no cost. A model varies, so a red result here is something to read, not a broken build.
 on:
   workflow_dispatch:
+    inputs:
+      free_ai:
+        description: Ask the live free AI try-out instead of a model on this machine
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  free-ai:
+    if: inputs.free_ai
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend --no-audit --no-fund
+      - name: Wake the server
+        run: curl -sf --max-time 120 https://vishwaguru-backend.onrender.com/api/desk-ai
+      - name: Ask
+        env:
+          FREE_AI: '1'
+        run: node frontend/agent-tests/real-model.mjs
+
   ask:
+    if: ${{ !inputs.free_ai }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
