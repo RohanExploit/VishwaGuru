@@ -20,7 +20,7 @@ Built, and tested with a scripted model, not yet with a real one. Update this li
 | A small open AI model answers six questions (`frontend/agent-tests/real-model.mjs`) | Run by hand with qwen3:8b: five of six right, with the letter in Hindi. It answered the Marathi request in English and wrote no letter |
 | A chat with a hosted AI model, through the visitor's own key | Not run: it needs a key |
 | The free AI try-out in the page and in Chrome, with a scripted server (`free-ai.test.mjs`, `browser.mjs`), and its server limits (`backend/tests/test_desk_ai.py`) | Passes on every change |
-| The free AI try-out with Gemini itself | Not run yet: it needs the live server's key |
+| The free AI try-out with Gemini itself | 2 January 2027, on the live server: all seven questions in `real-model.mjs` pass, in English, Hindi and Marathi. Run it again with the Civic desk model workflow and its free_ai box |
 | Hindi and Marathi text read by a native speaker | Not done |
 
 ## The agents
