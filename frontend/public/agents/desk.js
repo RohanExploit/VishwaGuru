@@ -49,7 +49,8 @@ export class Desk {
 
   setStatus(status) {
     this.status = status;
-    $('#assistant-status').textContent = TEXT[this.language][status];
+    const words = TEXT[this.language];
+    $('#assistant-status').textContent = status === 'freeAiOn' ? words.freeAi.on : words[status];
   }
 
   submit(event) {
